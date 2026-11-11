@@ -13,11 +13,13 @@ const RETRY_PERIOD_MINUTES = 0.5; // минимум, который разреш
 //    новый свайп сохраняется сразу, даже пока идёт отправка
 let storageChain = Promise.resolve();
 const mutate = (key, change) => {
-  storageChain = storageChain.then(async () => {
+  const result = storageChain.then(async () => {
     const list = (await chrome.storage.local.get(key))[key] ?? [];
     await chrome.storage.local.set({ [key]: change(list) });
-  }).catch((error) => console.warn('[swipe-logger]', error));
-  return storageChain;
+  });
+  // Цепочка идёт дальше при ошибке, а вызывающий её видит
+  storageChain = result.catch((error) => console.warn('[swipe-logger]', error));
+  return result;
 };
 const peek = async () => {
   await storageChain;
@@ -59,7 +61,9 @@ const flush = async () => {
 // 4. Подписки
 chrome.runtime.onMessage.addListener((message) => {
   if (message?.type !== 'swipe') return;
-  mutate(QUEUE_KEY, (queue) => [...queue, message.record]).then(flush);
+  mutate(QUEUE_KEY, (queue) => [...queue, message.record])
+    .then(flush)
+    .catch((error) => console.warn('[swipe-logger] не в очереди', error));
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {

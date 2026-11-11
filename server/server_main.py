@@ -18,6 +18,7 @@ from server_storage import SwipeStore
 HOST = "127.0.0.1"
 PORT = 8765
 LOG_TZ = ZoneInfo("Asia/Yerevan")  # время в консоли
+PROFILE_LABELS = {True: "да", False: "нет", None: "?"}
 
 
 class SwipeRecord(BaseModel):
@@ -28,6 +29,7 @@ class SwipeRecord(BaseModel):
     action: Literal["like", "pass", "superlike"]
     user_id: str
     source: str | None = None
+    page: str | None = None  # вкладка Tinder в момент свайпа
     request: dict | None = None
     response: dict | None = None
     behavior: dict | None = None  # view_ms, photos_viewed, profile_opened
@@ -69,7 +71,7 @@ async def swipe(record: SwipeRecord) -> dict:
         f" фото: {photos_ok}/{len(photos)}"
         f" | {behavior.get('view_ms', 0) / 1000:.1f} с"
         f", долистал до {behavior.get('photos_viewed', '?')}/{len(photos)}"
-        f", профиль: {'да' if behavior.get('profile_opened') else 'нет'}"
+        f", профиль: {PROFILE_LABELS[behavior.get('profile_opened')]}"
     )
     return {"folder": folder}
 

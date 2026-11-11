@@ -33,7 +33,7 @@
   };
 
   // 3. Ответ на свайп. Без суперлайков Tinder отвечает 200 с limit_exceeded
-  const handleSwipe = async (swipe, bodyPromise, response) => {
+  const handleSwipe = async (swipe, page, bodyPromise, response) => {
     const [, kind, userId, superSuffix] = swipe;
     const body = await response.clone().json();
     if (body?.limit_exceeded) return;
@@ -41,6 +41,7 @@
     post('swipe', {
       action: superSuffix ? 'superlike' : kind,
       userId,
+      page,
       request: await bodyPromise,
       response: body,
     });
@@ -78,6 +79,7 @@
     let method;
     let swipe;
     let bodyPromise;
+    const page = location.pathname; // вкладка в момент свайпа
     try {
       url = new URL(input instanceof Request ? input.url : input,
         location.href);
@@ -95,7 +97,7 @@
       console.debug('[swipe-logger]', method, url.pathname, response.status);
     }
     if (!response.ok) return response;
-    if (swipe) handleSwipe(swipe, bodyPromise, response).catch(warn);
+    if (swipe) handleSwipe(swipe, page, bodyPromise, response).catch(warn);
     else if (method === 'GET') handleRecs(url, response).catch(warn);
     return response;
   };

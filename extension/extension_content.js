@@ -40,13 +40,16 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-const takeBehavior = (userId) => {
+const takeBehavior = (userId, page) => {
   const now = performance.now();
   const hidden = hiddenMs + (hiddenSince !== null ? now - hiddenSince : 0);
   const behavior = {
     view_ms: Math.round(now - cardShownAt - hidden),
     photos_viewed: viewedPhotos.get(userId) ?? 1,
-    profile_opened: profileOpened,
+    // В Explore адрес при раскрытии профиля не меняется: признак неизвестен
+    profile_opened: page.startsWith('/app/explore')
+      ? null
+      : profileOpened,
   };
   cardShownAt = now;
   hiddenSince = document.hidden ? now : null;
@@ -81,10 +84,10 @@ const handlers = {
   },
 
   // 4.3. Свайп: склеиваем с анкетой и поведением, отдаём в background
-  swipe: ({ action, userId, request, response }) => {
+  swipe: ({ action, userId, page, request, response }) => {
     const cached = recsCache.get(userId);
     if (!cached) console.warn('[swipe-logger] анкеты нет в кэше:', userId);
-    const behavior = takeBehavior(userId);
+    const behavior = takeBehavior(userId, page);
     forgetUser(userId);
     const record = {
       id: crypto.randomUUID(), // по нему отсеиваются повторные доставки
@@ -92,6 +95,7 @@ const handlers = {
       action,
       user_id: userId,
       source: cached?.source ?? null,
+      page, // вкладка в момент свайпа: /app/recs, /app/explore/cl_…
       request,
       response,
       behavior,

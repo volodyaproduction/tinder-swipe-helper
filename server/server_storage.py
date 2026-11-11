@@ -127,22 +127,26 @@ async def _download(
     if not url:
         return None
 
-    # 1. Имя: номер в анкете + расширение из URL
-    name = f"{n}{Path(urlsplit(url=url).path).suffix or '.jpg'}"
-    part = folder / (name + ".part")
-
-    # 2. Загрузка через .part; обрывок убираем при любой неудаче
+    # 1. Загрузка через .part; обрывок убираем при любой неудаче. Битый URL
+    #    (InvalidURL, ValueError) — такое же нескачанное фото, а не 500
+    part = folder / f"{n}.part"
     try:
+        name = f"{n}{Path(urlsplit(url=url).path).suffix or '.jpg'}"
         response = await client.get(url=url)
         response.raise_for_status()
         if not response.headers.get("content-type", "").startswith("image/"):
             raise httpx.HTTPError(message="ответ не картинка")
         part.write_bytes(response.content)
         part.replace(folder / name)
-    except (httpx.HTTPError, asyncio.CancelledError) as error:
+    except (
+        httpx.HTTPError,
+        httpx.InvalidURL,
+        ValueError,
+        asyncio.CancelledError,
+    ) as error:
         part.unlink(missing_ok=True)
         if isinstance(error, asyncio.CancelledError):
             raise
-        print(f"Фото не скачано ({error!r}): {folder.name}/{name}")
+        print(f"Фото не скачано ({error!r}): {folder.name}/{n}")
         return None
     return name
