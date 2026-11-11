@@ -42,6 +42,10 @@ class SwipeStore:
                 )
             except (ValueError, KeyError) as error:
                 raise RuntimeError(f"Повреждён {path}") from error
+        print(
+            f"Сохранено свайпов: {len(self._seen_ids)}, последняя папка: "
+            f"{self._last_number:0{NUMBER_WIDTH}d}"
+        )
 
     async def save(
         self, client: httpx.AsyncClient, record: dict
