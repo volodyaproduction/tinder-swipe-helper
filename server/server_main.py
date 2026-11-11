@@ -1,0 +1,74 @@
+"""HTTP-сервер: принимает свайпы от расширения и сохраняет их локально.
+
+Запуск: .venv/bin/python server_main.py
+"""
+
+from contextlib import asynccontextmanager
+from typing import Literal
+
+import httpx
+import uvicorn
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+from server_storage import SwipeStore
+
+HOST = "127.0.0.1"
+PORT = 8765
+
+
+class SwipeRecord(BaseModel):
+    """Запись, которую собирает extension_content.js."""
+
+    id: str  # uuid свайпа: по нему отсеиваются повторные доставки
+    ts: str
+    action: Literal["like", "pass", "superlike"]
+    user_id: str
+    source: str | None = None
+    request: dict | None = None
+    response: dict | None = None
+    behavior: dict | None = None  # view_ms, photos_viewed, profile_opened
+    rec: dict | None = None
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # 1. Уже сохранённые свайпы: последний номер папки и id для дублей
+    app.state.store = SwipeStore()
+    app.state.store.load()
+
+    # 2. Один HTTP-клиент на всё время работы сервера
+    async with httpx.AsyncClient(timeout=30, follow_redirects=True) as client:
+        app.state.client = client
+        yield
+
+
+app = FastAPI(title="Tinder swipe logger", lifespan=lifespan)
+
+
+@app.post(path="/swipe")
+async def swipe(record: SwipeRecord) -> dict:
+    # 1. Фото и swipe.json. Ответ 2xx уходит только после записи, а ошибка
+    #    диска даст 5xx: свайп останется в очереди расширения
+    saved = await app.state.store.save(
+        client=app.state.client, record=record.model_dump()
+    )
+    if saved is None:
+        return {"duplicate": True}
+    folder, photos = saved
+
+    # 2. Строка в консоль: что сделал и как смотрел анкету
+    behavior = record.behavior or {}
+    photos_ok = sum(name is not None for name in photos)
+    print(
+        f"{folder} {record.action:>9} {record.user_id}"
+        f" фото: {photos_ok}/{len(photos)}"
+        f" | {behavior.get('view_ms', 0) / 1000:.1f} с"
+        f", долистал до {behavior.get('photos_viewed', '?')}/{len(photos)}"
+        f", профиль: {'да' if behavior.get('profile_opened') else 'нет'}"
+    )
+    return {"folder": folder}
+
+
+if __name__ == "__main__":
+    uvicorn.run(app=app, host=HOST, port=PORT)

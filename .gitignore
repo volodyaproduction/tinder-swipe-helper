@@ -1,0 +1,5 @@
+data/
+*.har
+.venv/
+__pycache__/
+misc/

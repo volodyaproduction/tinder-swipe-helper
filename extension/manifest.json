@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Tinder Swipe Logger",
+  "version": "0.1.0",
+  "description": "Сохраняет анкеты и свайпы tinder.com в локальный датасет",
+  "permissions": ["storage", "unlimitedStorage", "alarms"],
+  "host_permissions": ["http://127.0.0.1:8765/*"],
+  "background": {
+    "service_worker": "extension_background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://tinder.com/*"],
+      "js": ["extension_inject.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://tinder.com/*"],
+      "js": ["extension_content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
