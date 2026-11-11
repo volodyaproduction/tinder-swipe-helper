@@ -4,7 +4,9 @@
 """
 
 from contextlib import asynccontextmanager
+from datetime import datetime
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 import httpx
 import uvicorn
@@ -15,6 +17,7 @@ from server_storage import SwipeStore
 
 HOST = "127.0.0.1"
 PORT = 8765
+LOG_TZ = ZoneInfo("Asia/Yerevan")  # время в консоли
 
 
 class SwipeRecord(BaseModel):
@@ -59,9 +62,10 @@ async def swipe(record: SwipeRecord) -> dict:
 
     # 2. Строка в консоль: что сделал и как смотрел анкету
     behavior = record.behavior or {}
+    swiped_at = datetime.fromisoformat(record.ts).astimezone(LOG_TZ)
     photos_ok = sum(name is not None for name in photos)
     print(
-        f"{folder} {record.action:>9} {record.user_id}"
+        f"{swiped_at:%H:%M:%S} EVN {folder} {record.action:>5}"
         f" фото: {photos_ok}/{len(photos)}"
         f" | {behavior.get('view_ms', 0) / 1000:.1f} с"
         f", долистал до {behavior.get('photos_viewed', '?')}/{len(photos)}"
@@ -71,4 +75,4 @@ async def swipe(record: SwipeRecord) -> dict:
 
 
 if __name__ == "__main__":
-    uvicorn.run(app=app, host=HOST, port=PORT)
+    uvicorn.run(app=app, host=HOST, port=PORT, access_log=False)
