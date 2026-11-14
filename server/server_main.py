@@ -79,7 +79,12 @@ async def swipe(record: SwipeRecord) -> dict:
         f", долистал до {behavior.get('photos_viewed', '?')}/{len(photos)}"
         f", профиль: {PROFILE_LABELS[behavior.get('profile_opened')]}"
     )
-    return {"folder": folder}
+    # 3. Итог для плашки на вкладке Tinder
+    return {
+        "folder": folder,
+        "photos_ok": photos_ok,
+        "photos_total": len(photos),
+    }
 
 
 if __name__ == "__main__":

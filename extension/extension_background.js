@@ -8,6 +8,7 @@ const HEALTH_URL = 'http://127.0.0.1:8765/health';
 const HEALTH_TIMEOUT_MS = 1500;
 const QUEUE_KEY = 'queue';
 const FAILED_KEY = 'failed'; // записи, которые сервер отверг (4xx)
+const LAST_SAVED_KEY = 'last_saved'; // итог последнего свайпа для плашки
 const RETRY_ALARM = 'flush-queue';
 const RETRY_PERIOD_MINUTES = 0.5; // минимум, который разрешает Chrome
 
@@ -30,7 +31,21 @@ const peek = async () => {
 const drop = (record) =>
   mutate(QUEUE_KEY, (queue) => queue.filter((r) => r.id !== record.id));
 
-// 3. Отправка: сеть недоступна или 5xx — ждём следующей попытки,
+// 3. Итог сохранения для плашки на вкладке: то же, что сервер печатает
+//    в консоль. Повторная доставка (duplicate) итог не меняет
+const rememberSaved = async (record, saved) => {
+  if (!saved.folder) return;
+  await chrome.storage.local.set({
+    [LAST_SAVED_KEY]: {
+      ts: record.ts,
+      action: record.action,
+      ...record.behavior,
+      ...saved,
+    },
+  });
+};
+
+// 4. Отправка: сеть недоступна или 5xx — ждём следующей попытки,
 //    4xx — запись битая, откладываем в failed и идём дальше
 let flushing = false;
 const flush = async () => {
@@ -52,6 +67,9 @@ const flush = async () => {
       if (!response.ok) {
         console.warn('[swipe-logger] сервер отверг запись', response.status);
         await mutate(FAILED_KEY, (failed) => [...failed, record]);
+      } else {
+        const saved = await response.json().catch(() => ({}));
+        await rememberSaved(record, saved);
       }
       await drop(record);
     }
@@ -60,7 +78,7 @@ const flush = async () => {
   }
 };
 
-// 4. Состояние сервера: значок расширения (OK / число свайпов в очереди)
+// 5. Состояние сервера: значок расширения (OK / число свайпов в очереди)
 //    и ответ вкладке для плашки. Ожил сервер — сразу досылаем очередь
 const checkServer = async () => {
   let serverUp;
@@ -72,8 +90,8 @@ const checkServer = async () => {
   }
   if (serverUp) flush();
   await storageChain;
-  const queued = (await chrome.storage.local.get(QUEUE_KEY))[QUEUE_KEY]
-    ?.length ?? 0;
+  const stored = await chrome.storage.local.get([QUEUE_KEY, LAST_SAVED_KEY]);
+  const queued = stored[QUEUE_KEY]?.length ?? 0;
   await chrome.action.setBadgeText({
     text: serverUp ? 'OK' : String(queued || 'OFF'),
   });
@@ -85,10 +103,10 @@ const checkServer = async () => {
       ? 'Сервер работает, свайпы сохраняются'
       : `Сервер не запущен, в очереди: ${queued}`,
   });
-  return { serverUp, queued };
+  return { serverUp, queued, lastSaved: stored[LAST_SAVED_KEY] };
 };
 
-// 5. Подписки
+// 6. Подписки
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === 'ping') {
     checkServer().then(sendResponse);

@@ -121,6 +121,7 @@ window.addEventListener('message', (event) => {
 const STATUS_CHECK_MS = 3000;
 const DISCONNECTED_ID = 'swipe-logger-disconnected';
 const SERVER_DOWN_ID = 'swipe-logger-server-down';
+const SAVED_ID = 'swipe-logger-saved';
 
 const showBanner = (id, text, background) => {
   let banner = document.getElementById(id);
@@ -144,9 +145,42 @@ const showBanner = (id, text, background) => {
 
 const hideBanner = (id) => document.getElementById(id)?.remove();
 
+// 6. Зелёная строка в правом нижнем углу, пока всё работает: итог
+//    последнего сохранённого свайпа, как в консоли сервера
+const PROFILE_LABELS = { true: 'да', false: 'нет', null: '?' };
+
+const showSaved = (last) => {
+  let corner = document.getElementById(SAVED_ID);
+  if (!corner) {
+    corner = document.createElement('div');
+    corner.id = SAVED_ID;
+    Object.assign(corner.style, {
+      position: 'fixed',
+      right: '16px',
+      bottom: '16px',
+      zIndex: '2147483646',
+      padding: '8px 12px',
+      borderRadius: '8px',
+      background: 'rgba(26, 127, 55, 0.9)',
+      color: '#fff',
+      font: '13px sans-serif',
+      pointerEvents: 'none', // клики проходят сквозь плашку
+    });
+    document.documentElement.append(corner);
+  }
+  corner.textContent = last
+    ? `✓ ${new Date(last.ts).toLocaleTimeString('ru')} · ${last.folder}`
+      + ` ${last.action} · фото ${last.photos_ok}/${last.photos_total}`
+      + ` · ${((last.view_ms ?? 0) / 1000).toFixed(1)} с`
+      + ` · долистал ${last.photos_viewed ?? '?'}/${last.photos_total}`
+      + ` · профиль: ${PROFILE_LABELS[last.profile_opened ?? null]}`
+    : '✓ Сервер работает';
+};
+
 function showDisconnected() {
   clearInterval(statusTimer);
   hideBanner(SERVER_DOWN_ID);
+  hideBanner(SAVED_ID);
   showBanner(
     DISCONNECTED_ID,
     'Swipe Logger отключён — свайпы НЕ сохраняются. Обнови вкладку (Cmd+R)',
@@ -154,14 +188,18 @@ function showDisconnected() {
   );
 }
 
-// 6. Раз в несколько секунд: жива ли связь с расширением и сервер
+// 7. Раз в несколько секунд: жива ли связь с расширением и сервер
 const checkStatus = async () => {
   if (!chrome.runtime?.id) return showDisconnected();
   try {
-    const { serverUp, queued } = await chrome.runtime.sendMessage({
+    const { serverUp, queued, lastSaved } = await chrome.runtime.sendMessage({
       type: 'ping',
     });
-    if (serverUp) return hideBanner(SERVER_DOWN_ID);
+    if (serverUp) {
+      hideBanner(SERVER_DOWN_ID);
+      return showSaved(lastSaved);
+    }
+    hideBanner(SAVED_ID);
     showBanner(
       SERVER_DOWN_ID,
       `Сервер не запущен (127.0.0.1:8765) — свайпы ждут в очереди: ${queued}.`
