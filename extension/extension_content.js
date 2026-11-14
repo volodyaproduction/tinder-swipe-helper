@@ -115,32 +115,63 @@ window.addEventListener('message', (event) => {
   handlers[event.data.type]?.(event.data.payload);
 });
 
-// 5. Связь с расширением. После ↻ в chrome://extensions старый код на
-//    открытой вкладке теряет связь и свайпы пропадают: сразу кричим
-const CONNECTION_CHECK_MS = 2000;
-const BANNER_ID = 'swipe-logger-banner';
+// 5. Плашки поверх страницы. Красная: после ↻ в chrome://extensions старый
+//    код на вкладке потерял связь, свайпы пропадают. Оранжевая: сервер не
+//    запущен, свайпы ждут в очереди расширения
+const STATUS_CHECK_MS = 3000;
+const DISCONNECTED_ID = 'swipe-logger-disconnected';
+const SERVER_DOWN_ID = 'swipe-logger-server-down';
+
+const showBanner = (id, text, background) => {
+  let banner = document.getElementById(id);
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = id;
+    Object.assign(banner.style, {
+      position: 'fixed',
+      inset: '0 0 auto 0',
+      zIndex: '2147483647',
+      padding: '16px',
+      background,
+      color: '#fff',
+      font: 'bold 18px sans-serif',
+      textAlign: 'center',
+    });
+    document.documentElement.append(banner);
+  }
+  banner.textContent = text;
+};
+
+const hideBanner = (id) => document.getElementById(id)?.remove();
 
 function showDisconnected() {
-  if (document.getElementById(BANNER_ID)) return;
-  const banner = document.createElement('div');
-  banner.id = BANNER_ID;
-  banner.textContent = 'Swipe Logger отключён — свайпы НЕ сохраняются. '
-    + 'Обнови вкладку (Cmd+R)';
-  Object.assign(banner.style, {
-    position: 'fixed',
-    inset: '0 0 auto 0',
-    zIndex: '2147483647',
-    padding: '16px',
-    background: '#d00',
-    color: '#fff',
-    font: 'bold 18px sans-serif',
-    textAlign: 'center',
-  });
-  document.documentElement.append(banner);
+  clearInterval(statusTimer);
+  hideBanner(SERVER_DOWN_ID);
+  showBanner(
+    DISCONNECTED_ID,
+    'Swipe Logger отключён — свайпы НЕ сохраняются. Обнови вкладку (Cmd+R)',
+    '#d00',
+  );
 }
 
-const connectionTimer = setInterval(() => {
-  if (chrome.runtime?.id) return;
-  clearInterval(connectionTimer);
-  showDisconnected();
-}, CONNECTION_CHECK_MS);
+// 6. Раз в несколько секунд: жива ли связь с расширением и сервер
+const checkStatus = async () => {
+  if (!chrome.runtime?.id) return showDisconnected();
+  try {
+    const { serverUp, queued } = await chrome.runtime.sendMessage({
+      type: 'ping',
+    });
+    if (serverUp) return hideBanner(SERVER_DOWN_ID);
+    showBanner(
+      SERVER_DOWN_ID,
+      `Сервер не запущен (127.0.0.1:8765) — свайпы ждут в очереди: ${queued}.`
+        + ' Запусти server_main.py',
+      '#e67700',
+    );
+  } catch {
+    if (!chrome.runtime?.id) showDisconnected();
+  }
+};
+
+const statusTimer = setInterval(checkStatus, STATUS_CHECK_MS);
+checkStatus();

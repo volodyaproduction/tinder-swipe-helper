@@ -51,6 +51,12 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Tinder swipe logger", lifespan=lifespan)
 
 
+@app.get(path="/health")
+async def health() -> dict:
+    # Расширение опрашивает раз в несколько секунд: жив ли сервер
+    return {"ok": True}
+
+
 @app.post(path="/swipe")
 async def swipe(record: SwipeRecord) -> dict:
     # 1. Фото и swipe.json. Ответ 2xx уходит только после записи, а ошибка

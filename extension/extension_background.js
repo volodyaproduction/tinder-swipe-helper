@@ -4,6 +4,8 @@
 
 // 1. Настройки
 const SERVER_URL = 'http://127.0.0.1:8765/swipe';
+const HEALTH_URL = 'http://127.0.0.1:8765/health';
+const HEALTH_TIMEOUT_MS = 1500;
 const QUEUE_KEY = 'queue';
 const FAILED_KEY = 'failed'; // записи, которые сервер отверг (4xx)
 const RETRY_ALARM = 'flush-queue';
@@ -58,8 +60,40 @@ const flush = async () => {
   }
 };
 
-// 4. Подписки
-chrome.runtime.onMessage.addListener((message) => {
+// 4. Состояние сервера: значок расширения (OK / число свайпов в очереди)
+//    и ответ вкладке для плашки. Ожил сервер — сразу досылаем очередь
+const checkServer = async () => {
+  let serverUp;
+  try {
+    const signal = AbortSignal.timeout(HEALTH_TIMEOUT_MS);
+    serverUp = (await fetch(HEALTH_URL, { signal })).ok;
+  } catch {
+    serverUp = false;
+  }
+  if (serverUp) flush();
+  await storageChain;
+  const queued = (await chrome.storage.local.get(QUEUE_KEY))[QUEUE_KEY]
+    ?.length ?? 0;
+  await chrome.action.setBadgeText({
+    text: serverUp ? 'OK' : String(queued || 'OFF'),
+  });
+  await chrome.action.setBadgeBackgroundColor({
+    color: serverUp ? '#1a7f37' : '#e67700',
+  });
+  await chrome.action.setTitle({
+    title: serverUp
+      ? 'Сервер работает, свайпы сохраняются'
+      : `Сервер не запущен, в очереди: ${queued}`,
+  });
+  return { serverUp, queued };
+};
+
+// 5. Подписки
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type === 'ping') {
+    checkServer().then(sendResponse);
+    return true; // ответ придёт асинхронно
+  }
   if (message?.type !== 'swipe') return;
   mutate(QUEUE_KEY, (queue) => [...queue, message.record])
     .then(flush)
@@ -67,7 +101,7 @@ chrome.runtime.onMessage.addListener((message) => {
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === RETRY_ALARM) flush();
+  if (alarm.name === RETRY_ALARM) checkServer();
 });
 
 chrome.alarms.create(RETRY_ALARM, { periodInMinutes: RETRY_PERIOD_MINUTES });
