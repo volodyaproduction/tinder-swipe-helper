@@ -1,0 +1,107 @@
+"""Модели версий: фото-модель (LogReg), CatBoost и стекинг между ними."""
+
+import numpy as np
+import pandas as pd
+from catboost import CatBoostClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedGroupKFold
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+from features import CAT_FEATURES
+
+N_SPLITS = 5
+LOGREG_PARAMS = {'C': 0.05, 'class_weight': 'balanced', 'max_iter': 5000}
+# Выбраны сеткой 3 пресета × 3 варианта весов (21.11.2026, 1427 свайпов):
+# мельче деревья и сильнее l2 против запоминания, лайки весят ×√(пасы/лайки)
+CATBOOST_PARAMS = {
+    'iterations': 150, 'depth': 3, 'learning_rate': 0.05,
+    'l2_leaf_reg': 10, 'auto_class_weights': 'SqrtBalanced',
+}
+
+
+class PhotoModel:
+    """LogReg на эмбеддингах фото. Анкета без фото (или трейн без обоих
+    классов) → доля лайков трейна."""
+
+    def fit(self, E: np.ndarray, y: np.ndarray) -> 'PhotoModel':
+        ok = ~np.isnan(E).any(axis=1)
+        self.prior = y.mean()
+        self.logreg = None
+        if len(np.unique(y[ok])) == 2:
+            self.logreg = make_pipeline(
+                StandardScaler(), LogisticRegression(**LOGREG_PARAMS),
+            ).fit(E[ok], y[ok])
+        return self
+
+    def predict(self, E: np.ndarray) -> np.ndarray:
+        ok = ~np.isnan(E).any(axis=1)
+        proba = np.full(len(E), self.prior)
+        if self.logreg is not None and ok.any():
+            proba[ok] = self.logreg.predict_proba(E[ok])[:, 1]
+        return proba
+
+
+def make_catboost(seed: int) -> CatBoostClassifier:
+    """Фиксированные параметры, без подбора на каждом обучении."""
+    return CatBoostClassifier(
+        **CATBOOST_PARAMS, random_seed=seed, verbose=0,
+        allow_writing_files=False, thread_count=-1)
+
+
+def photo_matrix(meta: pd.DataFrame,
+                 embeddings: dict[str, np.ndarray]) -> np.ndarray:
+    """Средний эмбеддинг скачанных фото анкеты; нет фото → строка NaN."""
+    # 1. Размерность берём из любой посчитанной анкеты
+    if not embeddings:
+        raise RuntimeError('Нет эмбеддингов фото: кэш пуст')
+    dim = next(iter(embeddings.values())).shape[1]
+
+    # 2. Среднее по позициям, где фото скачалось
+    rows = []
+    for folder in meta['folder']:
+        embs = embeddings.get(folder, np.full((1, dim), np.nan))
+        present = embs[~np.isnan(embs).any(axis=1)]
+        rows.append(present.mean(axis=0) if len(present)
+                    else np.full(dim, np.nan))
+    return np.stack(rows)
+
+
+def _inner_photo_proba(E: np.ndarray, y: np.ndarray, groups: np.ndarray,
+                       seed: int) -> np.ndarray:
+    """Фото-вероятность для трейна: каждую анкету оценивает LogReg,
+    который её не видел (внутренняя CV)."""
+    proba = np.zeros(len(y))
+    cv = StratifiedGroupKFold(n_splits=N_SPLITS, shuffle=True,
+                              random_state=seed)
+    for tr, te in cv.split(X=E, y=y, groups=groups):
+        proba[te] = PhotoModel().fit(E[tr], y[tr]).predict(E[te])
+    return proba
+
+
+def fit_model(X: pd.DataFrame | None, E: np.ndarray | None, y: np.ndarray,
+              groups: np.ndarray, seed: int) -> tuple:
+    """Обучение версии: X — признаки анкеты, E — эмбеддинги фото; что-то
+    из них может быть None. Возвращает (фото-модель, CatBoost), где
+    отсутствующая часть — None."""
+    # 1. Фото-модель на всём переданном трейне (для предсказаний на новых)
+    photo = PhotoModel().fit(E, y) if E is not None else None
+    if X is None:
+        return photo, None
+
+    # 2. CatBoost учится на честной фото-вероятности из внутренней CV
+    if E is not None:
+        X = X.assign(photo_proba=_inner_photo_proba(E, y, groups, seed))
+    catboost = make_catboost(seed).fit(X=X, y=y, cat_features=CAT_FEATURES)
+    return photo, catboost
+
+
+def predict_model(models: tuple, X: pd.DataFrame | None,
+                  E: np.ndarray | None) -> np.ndarray:
+    """Вероятность лайка по обученным моделям версии."""
+    photo, catboost = models
+    if catboost is None:
+        return photo.predict(E)
+    if photo is not None:
+        X = X.assign(photo_proba=photo.predict(E))
+    return catboost.predict_proba(X)[:, 1]

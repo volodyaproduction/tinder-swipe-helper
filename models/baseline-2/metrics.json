@@ -1,0 +1,74 @@
+{
+  "version": "baseline-2",
+  "description": "Только фото: LogReg на среднем эмбеддинге SigLIP 2 всех фото анкеты, без признаков анкеты",
+  "date": "2026-11-21T21:44:28",
+  "dataset": {
+    "swipes": 1427,
+    "likes": 67,
+    "groups": 1068,
+    "folders": "00001–01428"
+  },
+  "features": {
+    "n_numeric": 0,
+    "n_categorical": 0,
+    "n_photo": 768,
+    "photo": "LogReg на среднем эмбеддинге всех фото (SigLIP 2)",
+    "numeric": [],
+    "categorical": []
+  },
+  "cv": {
+    "test": {
+      "ROC-AUC": {
+        "mean": 85.93,
+        "std": 0.15
+      },
+      "PR-AUC": {
+        "mean": 17.85,
+        "std": 0.56
+      },
+      "Precision@R90": {
+        "mean": 13.11,
+        "std": 0.64
+      },
+      "PPR@R90": {
+        "mean": 32.67,
+        "std": 1.68
+      }
+    },
+    "train": {
+      "ROC-AUC": {
+        "mean": 99.85,
+        "std": 0.03
+      },
+      "PR-AUC": {
+        "mean": 96.18,
+        "std": 0.98
+      },
+      "Precision@R90": {
+        "mean": 91.3,
+        "std": 1.4
+      },
+      "PPR@R90": {
+        "mean": 4.66,
+        "std": 0.08
+      }
+    }
+  },
+  "threshold": 0.0320435881614685,
+  "params": {
+    "cv": "5 фолдов × 5 повторов",
+    "catboost": {
+      "iterations": 150,
+      "depth": 3,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 10,
+      "auto_class_weights": "SqrtBalanced"
+    },
+    "logreg": {
+      "C": 0.05,
+      "class_weight": "balanced",
+      "max_iter": 5000
+    },
+    "encoder": "google/siglip2-base-patch16-224@75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2"
+  }
+}

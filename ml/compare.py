@@ -1,0 +1,104 @@
+"""Сводная таблица всех версий и история переобучений → models/README.md."""
+
+import json
+from pathlib import Path
+
+MODELS_DIR = Path(__file__).resolve().parent.parent / 'models'
+METRICS = ['ROC-AUC', 'PR-AUC', 'Precision@R90', 'PPR@R90']
+HEADER = """# Модели
+
+Метрики в процентах, кросс-валидация 5 фолдов × 5 повторов. В ячейке \
+**test / train**: test — на анкетах, которых модель не видела; train — те \
+же модели на своём трейне. Чем больше разрыв, тем сильнее модель запоминает \
+данные (переобучение).
+
+R90 — порог, при котором показываются 90 % лайков: Precision — доля лайков \
+среди показанных, PPR — доля показанных анкет. Порог подбирается в каждом \
+повторе CV, поэтому на новых свайпах фактический recall поплывёт на пару п.п.
+
+Оговорки: параметры CatBoost выбраны на тех же данных, так что test слегка \
+оптимистичен; train у версий с фото немного завышен (фото-вероятность на \
+трейне считается моделью, которая эти анкеты видела).
+"""
+HISTORY_NOTE = """Каждый запуск `ml/train.py` добавляет строку: видно, как \
+меняются метрики версии по мере накопления свайпов и смены параметров. \
+Только test."""
+
+
+def _row(cells: list) -> str:
+    return '| ' + ' | '.join(str(c) for c in cells) + ' |'
+
+
+def _table(head: list[str], rows: list[list]) -> list[str]:
+    return [_row(head), _row(['---'] * len(head)), *map(_row, rows)]
+
+
+def _cells(cv: dict) -> list[str]:
+    return [f'{cv["test"][m]["mean"]:.2f} / {cv["train"][m]["mean"]:.2f}'
+            for m in METRICS]
+
+
+def _n_features(features: dict) -> str:
+    """Число признаков с расшифровкой вклада фото."""
+    n_tab = features['n_numeric'] + features['n_categorical']
+    n_photo = features['n_photo']
+    if not n_photo:
+        return str(n_tab)
+    if not n_tab:
+        return f'{n_photo} (эмбеддинг фото)'
+    return f'{n_tab + n_photo} ({n_tab} + {n_photo} фото)'
+
+
+def _params(info: dict, snapshot: dict) -> str:
+    """Коротко параметры CatBoost из записи истории; без CatBoost — прочерк."""
+    if not info['features']['n_numeric'] + info['features']['n_categorical']:
+        return '—'
+    p = snapshot.get('params', {}).get('catboost')
+    if not p:
+        return '300 дер., глуб. 4, Balanced'
+    return (f'{p["iterations"]} дер., глуб. {p["depth"]}, '
+            f'{p["auto_class_weights"]}')
+
+
+def _history(version: str) -> list[dict]:
+    """Записи истории версии; битые строки пропускаются."""
+    path = MODELS_DIR / version / 'history.jsonl'
+    snapshots = []
+    for line in path.read_text().splitlines() if path.exists() else []:
+        try:
+            snapshots.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return snapshots
+
+
+def write_summary() -> str:
+    """Собирает models/README.md из metrics.json и history.jsonl версий."""
+    # 1. Текущие метрики версий: test / train
+    infos = [json.loads(p.read_text())
+             for p in sorted(MODELS_DIR.glob('*/metrics.json'))]
+    rows = [[i['version'], _n_features(i['features']),
+             i['dataset']['swipes'], i['dataset']['likes'], *_cells(i['cv'])]
+            for i in infos]
+    lines = [HEADER, '## Версии', '']
+    lines += _table(['Версия', 'Признаков', 'Свайпов', 'Лайков', *METRICS],
+                    rows)
+    lines += [''] + [f'- **{i["version"]}** — {i["description"]}'
+                     for i in infos]
+
+    # 2. История переобучений
+    rows = [[i['version'], s['date'][:16].replace('T', ' '),
+             s['dataset']['swipes'], s['dataset']['likes'], _params(i, s),
+             *(f'{s["cv"]["test"][m]:.2f}' for m in METRICS)]
+            for i in infos for s in _history(i['version'])]
+    lines += ['', '## История переобучений', '', HISTORY_NOTE, '']
+    lines += _table(['Версия', 'Дата', 'Свайпов', 'Лайков', 'CatBoost',
+                     *METRICS], rows)
+
+    text = '\n'.join(lines) + '\n'
+    (MODELS_DIR / 'README.md').write_text(text)
+    return text
+
+
+if __name__ == '__main__':
+    print(write_summary())

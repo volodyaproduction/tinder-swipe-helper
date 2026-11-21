@@ -3,3 +3,5 @@ data/
 .venv/
 __pycache__/
 misc/
+ml/cache/
+models/*/model.joblib

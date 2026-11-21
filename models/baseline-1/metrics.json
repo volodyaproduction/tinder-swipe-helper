@@ -1,0 +1,101 @@
+{
+  "version": "baseline-1",
+  "description": "CatBoost на признаках анкеты без фото (из фото только их количество)",
+  "date": "2026-11-21T21:44:27",
+  "dataset": {
+    "swipes": 1427,
+    "likes": 67,
+    "groups": 1068,
+    "folders": "00001–01428"
+  },
+  "features": {
+    "n_numeric": 14,
+    "n_categorical": 11,
+    "n_photo": 0,
+    "photo": null,
+    "numeric": [
+      "bio_len",
+      "n_photos",
+      "n_descriptors",
+      "n_prompts",
+      "has_job",
+      "has_school",
+      "explore",
+      "verified",
+      "height",
+      "distance_mi",
+      "age",
+      "lang_ru",
+      "lang_en",
+      "lang_hy"
+    ],
+    "categorical": [
+      "intent",
+      "smoking",
+      "education",
+      "workout",
+      "pets",
+      "love_style",
+      "zodiac",
+      "communication",
+      "drinking",
+      "family_plans",
+      "social_media"
+    ]
+  },
+  "cv": {
+    "test": {
+      "ROC-AUC": {
+        "mean": 79.83,
+        "std": 0.6
+      },
+      "PR-AUC": {
+        "mean": 17.72,
+        "std": 0.85
+      },
+      "Precision@R90": {
+        "mean": 7.84,
+        "std": 0.23
+      },
+      "PPR@R90": {
+        "mean": 54.58,
+        "std": 1.57
+      }
+    },
+    "train": {
+      "ROC-AUC": {
+        "mean": 93.56,
+        "std": 1.03
+      },
+      "PR-AUC": {
+        "mean": 57.14,
+        "std": 4.6
+      },
+      "Precision@R90": {
+        "mean": 17.76,
+        "std": 3.81
+      },
+      "PPR@R90": {
+        "mean": 24.94,
+        "std": 4.83
+      }
+    }
+  },
+  "threshold": 0.08400466965876714,
+  "params": {
+    "cv": "5 фолдов × 5 повторов",
+    "catboost": {
+      "iterations": 150,
+      "depth": 3,
+      "learning_rate": 0.05,
+      "l2_leaf_reg": 10,
+      "auto_class_weights": "SqrtBalanced"
+    },
+    "logreg": {
+      "C": 0.05,
+      "class_weight": "balanced",
+      "max_iter": 5000
+    },
+    "encoder": "google/siglip2-base-patch16-224@75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2"
+  }
+}

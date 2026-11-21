@@ -1,0 +1,154 @@
+"""Обучение версий на текущих данных: CV-метрики + финальная модель.
+
+Результаты каждой версии → models/vN/, сводная таблица → models/README.md.
+"""
+
+import argparse
+import json
+from datetime import datetime
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+
+from compare import write_summary
+from dataset import load_dataset, make_groups
+from evaluation import N_REPEATS, cross_validate
+from features import CAT_FEATURES
+from photo_encoder import ENCODER, REVISION, update_cache
+from pipeline import (
+    CATBOOST_PARAMS,
+    LOGREG_PARAMS,
+    N_SPLITS,
+    fit_model,
+    photo_matrix,
+)
+from versions import VERSIONS, Version
+
+MODELS_DIR = Path(__file__).resolve().parent.parent / 'models'
+SEED = 0
+PHOTO_FEATURE = 'LogReg на среднем эмбеддинге всех фото (SigLIP 2)'
+
+
+def train_version(version: Version, X: pd.DataFrame, meta: pd.DataFrame,
+                  embeddings: dict, groups: np.ndarray) -> tuple:
+    """CV-метрики, порог R90 и финальная модель на всех данных."""
+    # 1. Входы версии
+    y = meta['y'].to_numpy()
+    X = X if version.features else None
+    E = photo_matrix(meta, embeddings) if version.photo else None
+
+    # 2. Метрики и порог R90
+    cv, threshold = cross_validate(X=X, E=E, y=y, groups=groups)
+
+    # 3. Финальная модель на всех данных
+    models = fit_model(X=X, E=E, y=y, groups=groups, seed=SEED)
+    return models, cv, threshold
+
+
+def feature_info(version: Version, X: pd.DataFrame, photo_dim: int) -> dict:
+    """Какие признаки входят в версию. n_photo — сколько признаков дают
+    фото: в стекинге одна фото-вероятность, без признаков анкеты — весь
+    эмбеддинг."""
+    columns = list(X.columns) if version.features else []
+    numeric = [c for c in columns if c not in CAT_FEATURES]
+    categorical = [c for c in columns if c in CAT_FEATURES]
+    n_photo = 0
+    if version.photo:
+        n_photo = 1 if version.features else photo_dim
+    return {'n_numeric': len(numeric), 'n_categorical': len(categorical),
+            'n_photo': n_photo,
+            'photo': PHOTO_FEATURE if version.photo else None,
+            'numeric': numeric, 'categorical': categorical}
+
+
+def _means(scores: dict) -> dict:
+    """Метрики без разброса — для истории."""
+    return {metric: s['mean'] for metric, s in scores.items()}
+
+
+def save_version(name: str, version: Version, models: tuple,
+                 info: dict) -> None:
+    """Модель, метрики, важность признаков, README и строка истории."""
+    out = MODELS_DIR / name
+    out.mkdir(parents=True, exist_ok=True)
+    photo, catboost = models
+
+    # 1. Модель: для предсказания нужны ещё ml/ (признаки, PhotoModel)
+    # и энкодер той же ревизии
+    joblib.dump(value={
+        'photo_model': photo, 'catboost': catboost,
+        'features': info['features'], 'photo': version.photo,
+        'encoder': ENCODER, 'encoder_revision': REVISION,
+        'threshold': info['threshold'],
+    }, filename=out / 'model.joblib')
+
+    # 2. Метрики, важность признаков, описание
+    (out / 'metrics.json').write_text(
+        json.dumps(info, ensure_ascii=False, indent=2))
+    if catboost is not None:
+        catboost.get_feature_importance(prettified=True).round(2).to_csv(
+            out / 'feature_importance.csv', index=False)
+    (out / 'README.md').write_text(f'# {name}\n\n{version.description}\n')
+
+    # 3. Снимок для истории переобучений
+    snapshot = {k: info[k] for k in ('date', 'dataset', 'params')}
+    snapshot['cv'] = {part: _means(scores)
+                      for part, scores in info['cv'].items()}
+    with (out / 'history.jsonl').open('a') as f:
+        f.write(json.dumps(snapshot, ensure_ascii=False) + '\n')
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument('versions', nargs='*', default=list(VERSIONS),
+                        help='какие версии обучить (по умолчанию все)')
+    parser.add_argument('--until', type=int,
+                        help='учить только на папках до этого номера '
+                             'включительно, например 1240')
+    args = parser.parse_args()
+
+    # 1. Данные: без лайков в каждом фолде CV не построить
+    X, meta = load_dataset(until=args.until)
+    if meta.empty or meta['y'].sum() < N_SPLITS:
+        raise SystemExit(f'Мало данных: нужно хотя бы {N_SPLITS} лайков')
+
+    # 2. Эмбеддинги фото (досчитываются новые) нужны и v1: по ним
+    # склеиваются группы CV
+    embeddings = update_cache(meta)
+    groups = make_groups(meta, embeddings)
+    dataset = {
+        'swipes': len(meta), 'likes': int(meta['y'].sum()),
+        'groups': int(groups.max() + 1),
+        'folders': f'{meta["folder"].iloc[0]}–{meta["folder"].iloc[-1]}',
+    }
+    print(f'Свайпов: {dataset["swipes"]}, лайков: {dataset["likes"]}, '
+          f'групп: {dataset["groups"]}, папки {dataset["folders"]}')
+
+    # 3. Каждая версия на одних и тех же данных и разбиениях
+    photo_dim = next(iter(embeddings.values())).shape[1]
+    for name in args.versions:
+        version = VERSIONS[name]
+        print(f'Обучаю {name}: {version.description}')
+        models, cv, threshold = train_version(
+            version, X, meta, embeddings, groups)
+        save_version(name, version, models, info={
+            'version': name, 'description': version.description,
+            'date': datetime.now().isoformat(timespec='seconds'),
+            'dataset': dataset,
+            'features': feature_info(version, X, photo_dim),
+            'cv': cv, 'threshold': threshold,
+            'params': {
+                'cv': f'{N_SPLITS} фолдов × {N_REPEATS} повторов',
+                'catboost': CATBOOST_PARAMS, 'logreg': LOGREG_PARAMS,
+                'encoder': f'{ENCODER}@{REVISION}',
+            },
+        })
+
+    # 4. Сводная таблица
+    print(write_summary())
+
+
+if __name__ == '__main__':
+    main()

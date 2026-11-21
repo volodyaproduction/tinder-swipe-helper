@@ -1,0 +1,9 @@
+catboost==1.2.10
+joblib==1.6.0
+numpy==2.5.5
+pandas==3.1.1
+pillow==13.0.0
+scikit-learn==1.9.1
+torch==2.15.0
+tqdm==4.70.1
+transformers==5.24.0
