@@ -9,6 +9,7 @@ const SCORE_URL = 'http://127.0.0.1:8765/score';
 // Chrome держит не больше 6 соединений к серверу: если пачка анкет займёт
 // все, /health не уложится в таймаут и вкладка решит, что сервер упал
 const SCORE_PARALLEL = 2;
+const SCORE_TIMEOUT_MS = 30000; // зависший запрос не держит слот вечно
 const HEALTH_TIMEOUT_MS = 1500;
 const QUEUE_KEY = 'queue';
 const FAILED_KEY = 'failed'; // записи, которые сервер отверг (4xx)
@@ -133,6 +134,7 @@ const score = async ({ rec, page }) => {
   await acquireScore();
   try {
     const response = await fetch(SCORE_URL, {
+      signal: AbortSignal.timeout(SCORE_TIMEOUT_MS),
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ rec, page }),

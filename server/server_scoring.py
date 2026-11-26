@@ -73,8 +73,9 @@ class Scorer:
         # 2. Эмбеддинги и модель — в отдельном потоке, по одной анкете
         ts = datetime.now(tz=timezone.utc).isoformat()
         async with self._lock:
-            return await asyncio.to_thread(self._predict, rec, page, ts,
-                                           photos)
+            return await asyncio.to_thread(
+                self._predict, rec=rec, page=page, ts=ts, photos=photos
+            )
 
     def _predict(
         self, rec: dict, page: str | None, ts: str, photos: list[bytes]
@@ -82,11 +83,16 @@ class Scorer:
         # 1. Признаки анкеты
         X = pd.DataFrame([build_features(rec=rec, page=page, ts=ts)])
 
-        # 2. Средний эмбеддинг скачанных фото; нет фото → строка NaN, и
-        # фото-модель вернёт долю лайков трейна (как при обучении)
+        # 2. Средний эмбеддинг фото; битые пропускаем. Нет фото → строка
+        # NaN, и фото-модель вернёт долю лайков трейна (как при обучении)
         E = None
         if self.use_photo:
-            images = [read_image(io.BytesIO(b)) for b in photos]
+            images = []
+            for content in photos:
+                try:
+                    images.append(read_image(io.BytesIO(content)))
+                except (OSError, ValueError):
+                    continue
             E = (embed_images(self.encoder, images).mean(axis=0)[None, :]
                  if images else np.full((1, 1), np.nan))
         return float(predict_model(self.models, X=X, E=E)[0])

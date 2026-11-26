@@ -51,15 +51,15 @@ async def lifespan(app: FastAPI):
     app.state.store = SwipeStore()
     app.state.store.load()
 
-    # 2. Модель. Без неё сервер всё равно пишет свайпы, а режимы
-    #    расширения не работают
+    # 2. Модель. Без неё сервер всё равно пишет свайпы, а кнопки модели
+    #    в расширении не работают
     try:
         app.state.scorer = Scorer()
         print(f"Модель {MODEL_VERSION}, порог {RECALL}: "
               f"{app.state.scorer.threshold * 100:.2f} %")
-    except FileNotFoundError as error:
+    except Exception as error:  # любой сбой модели не должен мешать журналу
         app.state.scorer = None
-        print(f"Модель не загружена, режимы не работают: {error}")
+        print(f"Модель не загружена, кнопки модели не работают: {error!r}")
 
     # 3. Один HTTP-клиент на всё время работы сервера
     async with httpx.AsyncClient(timeout=30, follow_redirects=True) as client:

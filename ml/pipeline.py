@@ -32,7 +32,8 @@ class PhotoModel:
         if len(np.unique(y[ok])) == 2:
             self.logreg = make_pipeline(
                 StandardScaler(), LogisticRegression(**LOGREG_PARAMS),
-            ).fit(E[ok], y[ok], logisticregression__sample_weight=w[ok])
+            ).fit(E[ok], y[ok], standardscaler__sample_weight=w[ok],
+                  logisticregression__sample_weight=w[ok])
         return self
 
     def predict(self, E: np.ndarray) -> np.ndarray:

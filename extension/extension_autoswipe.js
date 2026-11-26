@@ -33,14 +33,15 @@ const SCORE_STATUS_MS = 500; // готова ли оценка анкеты на
 const SCORING = 'считаю оценку'; // статус с колёсиком
 const READY = 'оценка готова';
 const SPIN_STYLE_ID = 'swipe-logger-spin';
+const PANEL_WIDTH = '200px'; // как у зелёной плашки под панелью
+const PREVIOUS_SCORE_MS = 2500; // сколько виден скор прошлой анкеты
 
 // 2. Состояние
 const scores = new Map(); // user_id → Promise<{ score, threshold, model }>
 const scored = new Map(); // user_id → готовый скор (для записи свайпа)
 const exploreDraws = new Map(); // user_id → отдать ли слабую анкету тебе
 const pressedMode = new Map(); // user_id → какую кнопку нажимали на анкете
-let modelSwipe = null; // user_id, который сейчас свайпает модель
-let modelPressedAt = 0; // когда модель нажала стрелку
+const modelPressed = new Map(); // user_id → когда модель нажала стрелку
 let userInputAt = 0; // когда ты сам нажал клавишу или кликнул
 let busy = false; // модель выполняет нажатие
 let swipeWaiters = [];
@@ -53,6 +54,8 @@ const requestScore = (userId, rec, page) => {
   const request = chrome.runtime.sendMessage({ type: 'score', rec, page })
     .catch(() => null)
     .then((result) => {
+      // Анкету уже свайпнули (или запросили заново) — ответ устарел
+      if (scores.get(userId) !== request) return result;
       if (result) scored.set(userId, result);
       else scores.delete(userId); // при следующем запросе — новая попытка
       return result;
@@ -83,20 +86,19 @@ const scoreOf = (userId) => {
 // 4. Свайпы: content сообщает о каждом
 function takeInference(userId) {
   const result = scored.get(userId);
-  // Свайп модели, только если ты сам ничего не нажимал после неё: иначе
-  // свайп мог быть твоим, пока модель ждала ответа Tinder
+  // Модель нажимала стрелку на этой анкете: свайп её, если ты сам ничего
+  // не нажимал после, иначе неясно чей (ambiguous, в обучение не идёт)
   let by = exploreDraws.get(userId) ? 'explore' : 'user';
-  if (modelSwipe === userId) {
-    if (userInputAt < modelPressedAt) by = 'model';
-    modelSwipe = null;
+  if (modelPressed.has(userId)) {
+    by = userInputAt > modelPressed.get(userId) ? 'ambiguous' : 'model';
   }
   const mode = pressedMode.get(userId) ?? null;
-  scores.delete(userId);
-  scored.delete(userId);
-  exploreDraws.delete(userId);
-  pressedMode.delete(userId);
+  if (result) showPreviousScore(result);
+  for (const map of [scores, scored, exploreDraws, pressedMode, modelPressed]) {
+    map.delete(userId);
+  }
   return {
-    by, // кто решил: user, model, explore (слабая анкета отдана тебе)
+    by, // кто решил: user, model, explore (слабая отдана тебе), ambiguous
     mode, // какую кнопку нажимали на анкете: filter, auto или null
     score: result?.score ?? null,
     threshold: result?.threshold ?? null,
@@ -113,8 +115,12 @@ function notifySwipe(userId) {
 
 // Следующий свайп (user_id) или null, если истёк timeout
 const nextSwipe = (timeout) => new Promise((resolve) => {
-  swipeWaiters.push(resolve);
-  setTimeout(() => resolve(null), timeout);
+  const done = (userId) => {
+    swipeWaiters = swipeWaiters.filter((waiter) => waiter !== done);
+    resolve(userId);
+  };
+  swipeWaiters.push(done);
+  setTimeout(() => done(null), timeout);
 });
 
 // 5. Анкета на экране: элемент в центре фото — верхняя карточка стопки.
@@ -131,11 +137,17 @@ const photoUserId = (element) => {
 };
 
 const currentCard = () => {
-  // 5.1. Самое крупное видимое фото анкеты из ленты
+  // 5.1. Самое крупное фото анкеты из ленты с центром на экране
+  const onScreen = (rect) => {
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    return rect.width > 0 && x >= 0 && x < innerWidth
+      && y >= 0 && y < innerHeight;
+  };
   const photos = [...document.querySelectorAll(PHOTO_SELECTOR)]
     .filter(photoUserId)
     .map((element) => [element, element.getBoundingClientRect()])
-    .filter(([, rect]) => rect.width > 0 && rect.height > 0);
+    .filter(([, rect]) => onScreen(rect));
   if (!photos.length) return null;
   const [, rect] = photos.reduce((a, b) =>
     b[1].width * b[1].height > a[1].width * a[1].height ? b : a);
@@ -160,7 +172,6 @@ const pressSwipe = (action) => {
   const init = {
     key, code: key, keyCode, which: keyCode, bubbles: true, cancelable: true,
   };
-  modelPressedAt = performance.now();
   document.body.dispatchEvent(new KeyboardEvent('keydown', init));
   document.body.dispatchEvent(new KeyboardEvent('keyup', init));
 };
@@ -189,12 +200,12 @@ const act = async (mode) => {
       return showNote(userId, 'решай сам');
     }
 
-    // 7.3. Свайп модели: ждём, что Tinder его принял
-    modelSwipe = userId;
+    // 7.3. Свайп модели: ждём, что Tinder его принял. Пометку не снимаем
+    //      и при отказе: ответ Tinder может прийти позже
+    modelPressed.set(userId, performance.now());
     pressSwipe(mode === 'auto' && strong ? 'like' : 'pass');
     const swiped = await nextSwipe(WAIT_SWIPE_MS);
     if (swiped !== userId) {
-      if (modelSwipe === userId) modelSwipe = null;
       return showNote(userId, swiped
         ? 'свайпнулась другая анкета'
         : 'Tinder не принял свайп (лимит или окно?)');
@@ -215,9 +226,7 @@ const showNote = (userId, text) => {
 
 function status() {
   const userId = currentCard();
-  if (note && (note.userId === userId || note.userId === null)) {
-    return note.text;
-  }
+  if (note?.userId === userId) return note.text;
   note = null;
   if (!userId) return '';
   if (scored.has(userId)) return READY;
@@ -225,8 +234,7 @@ function status() {
 }
 
 // 9. Панель справа по центру, над зелёной плашкой: состояние и две
-//    кнопки. Перерисовка только при изменении: панель обновляется
-//    дважды в секунду, а пересозданная кнопка теряет начатый клик
+//    кнопки
 const spinner = () => {
   if (!document.getElementById(SPIN_STYLE_ID)) {
     const style = document.createElement('style');
@@ -247,30 +255,38 @@ const spinner = () => {
   return wheel;
 };
 
-let rendered = null;
-const render = (text) => {
-  if (rendered === text) return;
-  rendered = text;
-  let panel = document.getElementById(PANEL_ID);
-  if (!panel) {
-    panel = document.createElement('div');
-    panel.id = PANEL_ID;
-    Object.assign(panel.style, {
-      position: 'fixed',
-      right: '16px',
-      top: '50%', // справа по центру, над зелёной плашкой
-      transform: 'translateY(calc(-100% - 6px))',
-      zIndex: '2147483646',
-      display: 'flex',
-      flexWrap: 'wrap',
-      justifyContent: 'flex-end',
-      gap: '8px',
-      maxWidth: '260px',
-      font: '16px sans-serif',
-      color: '#fff',
+// 9.1. Панель создаётся один раз: пересозданная кнопка теряла бы клик
+const createPanel = () => {
+  const panel = document.createElement('div');
+  panel.id = PANEL_ID;
+  Object.assign(panel.style, {
+    position: 'fixed',
+    right: '16px',
+    top: '50%', // справа по центру, над зелёной плашкой
+    transform: 'translateY(calc(-100% - 6px))',
+    zIndex: '2147483646',
+    display: 'flex',
+    flexDirection: 'column', // всё друг под другом
+    gap: '8px',
+    width: PANEL_WIDTH,
+    font: '16px sans-serif',
+    color: '#fff',
+  });
+
+  // Скор прошлой анкеты (ненадолго) и строка состояния над кнопками
+  const [previous, label] = [0, 1].map(() => {
+    const line = document.createElement('div');
+    Object.assign(line.style, {
+      gap: '6px',
+      alignItems: 'center',
+      justifyContent: 'center',
+      textAlign: 'center',
     });
-    document.documentElement.append(panel);
-  }
+    return line;
+  });
+  previous.style.display = 'none';
+  previous.style.opacity = '0.7';
+
   const buttons = Object.entries(MODE_KEYS).map(([code, name]) => {
     const button = document.createElement('button');
     const subtitle = document.createElement('div');
@@ -280,7 +296,6 @@ const render = (text) => {
     button.title = MODE_HINTS[name];
     button.tabIndex = -1;
     Object.assign(button.style, {
-      flex: '1',
       padding: '6px 10px',
       border: 'none',
       borderRadius: '8px',
@@ -294,20 +309,40 @@ const render = (text) => {
     button.addEventListener('click', () => act(name));
     return button;
   });
-
-  // Колёсико, пока считается оценка
-  const label = document.createElement('div');
-  Object.assign(label.style, {
-    flexBasis: '100%',
-    display: 'flex',
-    gap: '6px',
-    alignItems: 'center',
-    justifyContent: 'center',
-  });
-  if (text.endsWith(SCORING)) label.append(spinner());
-  label.append(`${text === READY ? '✓ ' : ''}${text}`);
-  panel.replaceChildren(...(text ? [label] : []), ...buttons);
+  panel.append(previous, label, ...buttons);
+  document.documentElement.append(panel);
+  return panel;
 };
+
+// 9.2. Обновляется только строка состояния; колёсико — пока считается
+let rendered = null;
+const render = (text) => {
+  let panel = document.getElementById(PANEL_ID);
+  if (panel && rendered === text) return;
+  rendered = text;
+  panel ??= createPanel();
+  const label = panel.children[1];
+  label.style.display = text ? 'flex' : 'none';
+  label.replaceChildren(
+    ...(text.endsWith(SCORING) ? [spinner()] : []),
+    `${text === READY ? '✓ ' : ''}${text}`,
+  );
+};
+
+// 9.3. После свайпа ненадолго — скор этой анкеты: решение уже принято,
+//      на него он не влияет
+let previousTimer;
+function showPreviousScore({ score, threshold }) {
+  render(rendered ?? ''); // панель есть
+  const previous = document.getElementById(PANEL_ID).firstChild;
+  previous.textContent = `прошлая: ${(score * 100).toFixed(2)} %`
+    + ` · порог ${(threshold * 100).toFixed(2)} %`;
+  previous.style.display = 'block';
+  clearTimeout(previousTimer);
+  previousTimer = setTimeout(() => {
+    previous.style.display = 'none';
+  }, PREVIOUS_SCORE_MS);
+}
 
 setInterval(() => {
   if (!busy) render(status());

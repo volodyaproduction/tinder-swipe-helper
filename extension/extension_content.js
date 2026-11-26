@@ -180,7 +180,8 @@ const showSaved = (last) => {
       position: 'fixed',
       right: '16px',
       top: 'calc(50% + 6px)', // справа по центру, под кнопками режимов
-      maxWidth: '260px',
+      width: '200px', // как у панели кнопок над ней
+      boxSizing: 'border-box',
       zIndex: '2147483646',
       padding: '8px 12px',
       borderRadius: '8px',

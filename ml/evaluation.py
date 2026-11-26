@@ -38,8 +38,10 @@ def metrics(y: np.ndarray, proba: np.ndarray,
     показанных."""
     # 1. Метрики ранжирования
     scores = {
-        'ROC-AUC': roc_auc_score(y, proba, sample_weight=w) * 100,
-        'PR-AUC': average_precision_score(y, proba, sample_weight=w) * 100,
+        'ROC-AUC': roc_auc_score(
+            y_true=y, y_score=proba, sample_weight=w) * 100,
+        'PR-AUC': average_precision_score(
+            y_true=y, y_score=proba, sample_weight=w) * 100,
     }
 
     # 2. Precision и PPR на каждом уровне recall
