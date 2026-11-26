@@ -9,26 +9,32 @@ from pipeline import N_SPLITS, fit_model, predict_model
 
 N_REPEATS = 5
 TARGET_RECALL = 0.9
+REPORT_RECALLS = (0.9, 0.8)  # уровни recall для метрик Precision/PPR
 
 
-def recall_threshold(y: np.ndarray, proba: np.ndarray) -> float:
-    """Порог, при котором показываются TARGET_RECALL всех лайков."""
+def recall_threshold(y: np.ndarray, proba: np.ndarray,
+                     recall: float = TARGET_RECALL) -> float:
+    """Порог, при котором показывается доля recall всех лайков."""
     liked = np.sort(proba[y == 1])
     # Поправка 1e-9: (1 - 0.9) * 10 в float чуть меньше 1
-    n_below = int(np.floor((1 - TARGET_RECALL) * len(liked) + 1e-9))
+    n_below = int(np.floor((1 - recall) * len(liked) + 1e-9))
     return float(liked[n_below])
 
 
 def metrics(y: np.ndarray, proba: np.ndarray) -> dict[str, float]:
-    """Метрики в процентах. R90 — порог, ловящий 90 % лайков:
+    """Метрики в процентах. R90 (R80) — порог, ловящий 90 % (80 %) лайков:
     Precision — доля лайков среди показанных, PPR — доля показанных."""
-    shown = proba >= recall_threshold(y, proba)
-    return {
-        'ROC-AUC': roc_auc_score(y, proba) * 100,
-        'PR-AUC': average_precision_score(y, proba) * 100,
-        'Precision@R90': y[shown].mean() * 100,
-        'PPR@R90': shown.mean() * 100,
-    }
+    # 1. Метрики ранжирования
+    scores = {'ROC-AUC': roc_auc_score(y, proba) * 100,
+              'PR-AUC': average_precision_score(y, proba) * 100}
+
+    # 2. Precision и PPR на каждом уровне recall
+    for recall in REPORT_RECALLS:
+        shown = proba >= recall_threshold(y, proba, recall=recall)
+        tag = f'R{round(recall * 100)}'
+        scores[f'Precision@{tag}'] = y[shown].mean() * 100
+        scores[f'PPR@{tag}'] = shown.mean() * 100
+    return scores
 
 
 def cv_predict(X: pd.DataFrame | None, E: np.ndarray | None, y: np.ndarray,

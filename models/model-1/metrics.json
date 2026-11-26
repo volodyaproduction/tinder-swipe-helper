@@ -1,12 +1,12 @@
 {
   "version": "model-1",
   "description": "baseline-1 + фото-вероятность от LogReg из baseline-2, стекинг в CatBoost",
-  "date": "2026-11-21T21:44:34",
+  "date": "2026-11-27T01:20:49",
   "dataset": {
-    "swipes": 1427,
-    "likes": 67,
-    "groups": 1068,
-    "folders": "00001–01428"
+    "swipes": 1881,
+    "likes": 71,
+    "groups": 1221,
+    "folders": "00001–01882"
   },
   "features": {
     "n_numeric": 14,
@@ -46,42 +46,58 @@
   "cv": {
     "test": {
       "ROC-AUC": {
-        "mean": 87.75,
-        "std": 0.42
+        "mean": 88.69,
+        "std": 0.5
       },
       "PR-AUC": {
-        "mean": 26.55,
-        "std": 2.05
+        "mean": 22.51,
+        "std": 2.27
       },
       "Precision@R90": {
-        "mean": 13.37,
-        "std": 1.23
+        "mean": 12.23,
+        "std": 0.57
       },
       "PPR@R90": {
-        "mean": 32.18,
-        "std": 2.74
+        "mean": 27.88,
+        "std": 1.34
+      },
+      "Precision@R80": {
+        "mean": 14.73,
+        "std": 1.13
+      },
+      "PPR@R80": {
+        "mean": 20.67,
+        "std": 1.55
       }
     },
     "train": {
       "ROC-AUC": {
-        "mean": 98.46,
-        "std": 0.64
+        "mean": 98.92,
+        "std": 0.53
       },
       "PR-AUC": {
-        "mean": 77.74,
-        "std": 7.85
+        "mean": 78.57,
+        "std": 8.06
       },
       "Precision@R90": {
-        "mean": 51.74,
-        "std": 14.0
+        "mean": 56.02,
+        "std": 14.04
       },
       "PPR@R90": {
-        "mean": 8.75,
-        "std": 2.08
+        "mean": 6.58,
+        "std": 1.85
+      },
+      "Precision@R80": {
+        "mean": 67.3,
+        "std": 12.23
+      },
+      "PPR@R80": {
+        "mean": 4.69,
+        "std": 0.95
       }
     }
   },
-  "threshold": 0.10476195886263014,
+  "threshold": 0.09787211470945874,
   "params": {
     "cv": "5 фолдов × 5 повторов",
     "catboost": {

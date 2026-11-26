@@ -1,12 +1,12 @@
 {
   "version": "baseline-2",
   "description": "Только фото: LogReg на среднем эмбеддинге SigLIP 2 всех фото анкеты, без признаков анкеты",
-  "date": "2026-11-21T21:44:28",
+  "date": "2026-11-27T01:20:42",
   "dataset": {
-    "swipes": 1427,
-    "likes": 67,
-    "groups": 1068,
-    "folders": "00001–01428"
+    "swipes": 1881,
+    "likes": 71,
+    "groups": 1221,
+    "folders": "00001–01882"
   },
   "features": {
     "n_numeric": 0,
@@ -19,42 +19,58 @@
   "cv": {
     "test": {
       "ROC-AUC": {
-        "mean": 85.93,
-        "std": 0.15
+        "mean": 86.4,
+        "std": 0.83
       },
       "PR-AUC": {
-        "mean": 17.85,
-        "std": 0.56
+        "mean": 15.62,
+        "std": 1.3
       },
       "Precision@R90": {
-        "mean": 13.11,
-        "std": 0.64
+        "mean": 10.75,
+        "std": 1.09
       },
       "PPR@R90": {
-        "mean": 32.67,
-        "std": 1.68
+        "mean": 31.89,
+        "std": 2.98
+      },
+      "Precision@R80": {
+        "mean": 12.96,
+        "std": 1.03
+      },
+      "PPR@R80": {
+        "mean": 23.51,
+        "std": 2.01
       }
     },
     "train": {
       "ROC-AUC": {
         "mean": 99.85,
-        "std": 0.03
+        "std": 0.04
       },
       "PR-AUC": {
-        "mean": 96.18,
-        "std": 0.98
+        "mean": 95.13,
+        "std": 1.38
       },
       "Precision@R90": {
-        "mean": 91.3,
-        "std": 1.4
+        "mean": 88.85,
+        "std": 1.65
       },
       "PPR@R90": {
-        "mean": 4.66,
+        "mean": 3.88,
+        "std": 0.08
+      },
+      "Precision@R80": {
+        "mean": 91.21,
+        "std": 2.02
+      },
+      "PPR@R80": {
+        "mean": 3.34,
         "std": 0.08
       }
     }
   },
-  "threshold": 0.0320435881614685,
+  "threshold": 0.02294844053685665,
   "params": {
     "cv": "5 фолдов × 5 повторов",
     "catboost": {

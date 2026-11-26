@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / 'models'
-METRICS = ['ROC-AUC', 'PR-AUC', 'Precision@R90', 'PPR@R90']
+METRICS = ['ROC-AUC', 'PR-AUC', 'Precision@R90', 'PPR@R90',
+           'Precision@R80', 'PPR@R80']
 HEADER = """# Модели
 
 Метрики в процентах, кросс-валидация 5 фолдов × 5 повторов. В ячейке \
@@ -12,9 +13,10 @@ HEADER = """# Модели
 же модели на своём трейне. Чем больше разрыв, тем сильнее модель запоминает \
 данные (переобучение).
 
-R90 — порог, при котором показываются 90 % лайков: Precision — доля лайков \
-среди показанных, PPR — доля показанных анкет. Порог подбирается в каждом \
-повторе CV, поэтому на новых свайпах фактический recall поплывёт на пару п.п.
+R90 (R80) — порог, при котором показываются 90 % (80 %) лайков: Precision — \
+доля лайков среди показанных, PPR — доля показанных анкет. Рабочий порог \
+модели — R90. Порог подбирается в каждом повторе CV, поэтому на новых свайпах \
+фактический recall поплывёт на пару п.п.
 
 Оговорки: параметры CatBoost выбраны на тех же данных, так что test слегка \
 оптимистичен; train у версий с фото немного завышен (фото-вероятность на \
@@ -22,7 +24,7 @@ R90 — порог, при котором показываются 90 % лайк
 """
 HISTORY_NOTE = """Каждый запуск `ml/train.py` добавляет строку: видно, как \
 меняются метрики версии по мере накопления свайпов и смены параметров. \
-Только test."""
+Только test; прочерк — метрики тогда ещё не считались."""
 
 
 def _row(cells: list) -> str:
@@ -36,6 +38,30 @@ def _table(head: list[str], rows: list[list]) -> list[str]:
 def _cells(cv: dict) -> list[str]:
     return [f'{cv["test"][m]["mean"]:.2f} / {cv["train"][m]["mean"]:.2f}'
             for m in METRICS]
+
+
+def _history_cells(test: dict) -> list[str]:
+    """Метрики записи истории; у старых записей части метрик нет."""
+    return [f'{test[m]:.2f}' if m in test else '—' for m in METRICS]
+
+
+def _datasets(infos: list[dict]) -> list[str]:
+    """Строка на каждый датасет; версии перечисляются, если датасетов
+    несколько (версию переобучили отдельно)."""
+    groups: dict[tuple, list[str]] = {}
+    for i in infos:
+        d = i['dataset']
+        key = (d['swipes'], d['likes'], d['folders'])
+        groups.setdefault(key, []).append(i['version'])
+    lines = []
+    for (swipes, likes, folders), versions in groups.items():
+        text = (f'Датасет: свайпов {swipes}, лайков {likes} '
+                f'(like rate {likes / swipes * 100:.2f} %), '
+                f'папки {folders}')
+        if len(groups) > 1:
+            text = f'- {", ".join(versions)}: {text[0].lower()}{text[1:]}'
+        lines.append(text)
+    return lines
 
 
 def _n_features(features: dict) -> str:
@@ -77,19 +103,17 @@ def write_summary() -> str:
     # 1. Текущие метрики версий: test / train
     infos = [json.loads(p.read_text())
              for p in sorted(MODELS_DIR.glob('*/metrics.json'))]
-    rows = [[i['version'], _n_features(i['features']),
-             i['dataset']['swipes'], i['dataset']['likes'], *_cells(i['cv'])]
+    rows = [[i['version'], _n_features(i['features']), *_cells(i['cv'])]
             for i in infos]
-    lines = [HEADER, '## Версии', '']
-    lines += _table(['Версия', 'Признаков', 'Свайпов', 'Лайков', *METRICS],
-                    rows)
+    lines = [HEADER, '## Версии', '', *_datasets(infos), '']
+    lines += _table(['Версия', 'Признаков', *METRICS], rows)
     lines += [''] + [f'- **{i["version"]}** — {i["description"]}'
                      for i in infos]
 
     # 2. История переобучений
     rows = [[i['version'], s['date'][:16].replace('T', ' '),
              s['dataset']['swipes'], s['dataset']['likes'], _params(i, s),
-             *(f'{s["cv"]["test"][m]:.2f}' for m in METRICS)]
+             *_history_cells(s["cv"]["test"])]
             for i in infos for s in _history(i['version'])]
     lines += ['', '## История переобучений', '', HISTORY_NOTE, '']
     lines += _table(['Версия', 'Дата', 'Свайпов', 'Лайков', 'CatBoost',
