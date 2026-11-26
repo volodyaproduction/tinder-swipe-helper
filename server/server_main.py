@@ -10,9 +10,10 @@ from zoneinfo import ZoneInfo
 
 import httpx
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
+from server_scoring import MODEL_VERSION, RECALL, Scorer
 from server_storage import SwipeStore
 
 HOST = "127.0.0.1"
@@ -33,7 +34,15 @@ class SwipeRecord(BaseModel):
     request: dict | None = None
     response: dict | None = None
     behavior: dict | None = None  # view_ms, photos_viewed, profile_opened
+    inference: dict | None = None  # кто решил: user, model, explore; скор
     rec: dict | None = None
+
+
+class ScoreRequest(BaseModel):
+    """Анкета из ленты, которую ещё не показали."""
+
+    rec: dict
+    page: str | None = None  # вкладка, где анкету покажут
 
 
 @asynccontextmanager
@@ -42,9 +51,20 @@ async def lifespan(app: FastAPI):
     app.state.store = SwipeStore()
     app.state.store.load()
 
-    # 2. Один HTTP-клиент на всё время работы сервера
+    # 2. Модель. Без неё сервер всё равно пишет свайпы, а режимы
+    #    расширения не работают
+    try:
+        app.state.scorer = Scorer()
+        print(f"Модель {MODEL_VERSION}, порог {RECALL}: "
+              f"{app.state.scorer.threshold * 100:.2f} %")
+    except FileNotFoundError as error:
+        app.state.scorer = None
+        print(f"Модель не загружена, режимы не работают: {error}")
+
+    # 3. Один HTTP-клиент на всё время работы сервера
     async with httpx.AsyncClient(timeout=30, follow_redirects=True) as client:
         app.state.client = client
+        print(f"Сервер работает: http://{HOST}:{PORT} (стоп — Ctrl+C)")
         yield
 
 
@@ -55,6 +75,21 @@ app = FastAPI(title="Tinder swipe logger", lifespan=lifespan)
 async def health() -> dict:
     # Расширение опрашивает раз в несколько секунд: жив ли сервер
     return {"ok": True}
+
+
+@app.post(path="/score")
+async def score(request: ScoreRequest) -> dict:
+    # Вероятность лайка и порог: решение принимает расширение
+    if app.state.scorer is None:
+        raise HTTPException(status_code=503, detail="модель не загружена")
+    proba = await app.state.scorer.score(
+        client=app.state.client, rec=request.rec, page=request.page
+    )
+    return {
+        "score": proba,
+        "threshold": app.state.scorer.threshold,
+        "model": MODEL_VERSION,
+    }
 
 
 @app.post(path="/swipe")
@@ -68,16 +103,21 @@ async def swipe(record: SwipeRecord) -> dict:
         return {"duplicate": True}
     folder, photos = saved
 
-    # 2. Строка в консоль: что сделал и как смотрел анкету
+    # 2. Строка в консоль: что сделал и как смотрел анкету. Скор
+    #    печатается уже после свайпа, на решение он не влияет
     behavior = record.behavior or {}
+    inference = record.inference or {}
     swiped_at = datetime.fromisoformat(record.ts).astimezone(LOG_TZ)
     photos_ok = sum(name is not None for name in photos)
+    score = inference.get("score")
     print(
         f"{swiped_at:%H:%M:%S} EVN {folder} {record.action:>5}"
+        f"{' [модель]' if inference.get('by') == 'model' else ''}"
         f" фото: {photos_ok}/{len(photos)}"
         f" | {behavior.get('view_ms', 0) / 1000:.1f} с"
         f", долистал до {behavior.get('photos_viewed', '?')}/{len(photos)}"
         f", профиль: {PROFILE_LABELS[behavior.get('profile_opened')]}"
+        + (f", скор {score * 100:.2f} %" if score is not None else "")
     )
     # 3. Итог для плашки на вкладке Tinder
     return {
@@ -88,4 +128,7 @@ async def swipe(record: SwipeRecord) -> dict:
 
 
 if __name__ == "__main__":
-    uvicorn.run(app=app, host=HOST, port=PORT, access_log=False)
+    # Только предупреждения и ошибки uvicorn: о запуске печатает lifespan
+    uvicorn.run(
+        app=app, host=HOST, port=PORT, access_log=False, log_level="warning"
+    )

@@ -33,18 +33,18 @@ PHOTO_FEATURE = 'LogReg на среднем эмбеддинге всех фот
 
 def train_version(version: Version, X: pd.DataFrame, meta: pd.DataFrame,
                   embeddings: dict, groups: np.ndarray) -> tuple:
-    """CV-метрики, порог R90 и финальная модель на всех данных."""
+    """CV-метрики, пороги R90 и R80 и финальная модель на всех данных."""
     # 1. Входы версии
-    y = meta['y'].to_numpy()
+    y, w = meta['y'].to_numpy(), meta['w'].to_numpy()
     X = X if version.features else None
     E = photo_matrix(meta, embeddings) if version.photo else None
 
-    # 2. Метрики и порог R90
-    cv, threshold = cross_validate(X=X, E=E, y=y, groups=groups)
+    # 2. Метрики и пороги
+    cv, thresholds = cross_validate(X=X, E=E, y=y, w=w, groups=groups)
 
     # 3. Финальная модель на всех данных
-    models = fit_model(X=X, E=E, y=y, groups=groups, seed=SEED)
-    return models, cv, threshold
+    models = fit_model(X=X, E=E, y=y, w=w, groups=groups, seed=SEED)
+    return models, cv, thresholds
 
 
 def feature_info(version: Version, X: pd.DataFrame, photo_dim: int) -> dict:
@@ -81,7 +81,7 @@ def save_version(name: str, version: Version, models: tuple,
         'photo_model': photo, 'catboost': catboost,
         'features': info['features'], 'photo': version.photo,
         'encoder': ENCODER, 'encoder_revision': REVISION,
-        'threshold': info['threshold'],
+        'thresholds': info['thresholds'],
     }, filename=out / 'model.joblib')
 
     # 2. Метрики, важность признаков, описание
@@ -131,14 +131,14 @@ def main() -> None:
     for name in args.versions:
         version = VERSIONS[name]
         print(f'Обучаю {name}: {version.description}')
-        models, cv, threshold = train_version(
+        models, cv, thresholds = train_version(
             version, X, meta, embeddings, groups)
         save_version(name, version, models, info={
             'version': name, 'description': version.description,
             'date': datetime.now().isoformat(timespec='seconds'),
             'dataset': dataset,
             'features': feature_info(version, X, photo_dim),
-            'cv': cv, 'threshold': threshold,
+            'cv': cv, 'thresholds': thresholds,
             'params': {
                 'cv': f'{N_SPLITS} фолдов × {N_REPEATS} повторов',
                 'catboost': CATBOOST_PARAMS, 'logreg': LOGREG_PARAMS,

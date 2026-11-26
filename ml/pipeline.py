@@ -24,14 +24,15 @@ class PhotoModel:
     """LogReg на эмбеддингах фото. Анкета без фото (или трейн без обоих
     классов) → доля лайков трейна."""
 
-    def fit(self, E: np.ndarray, y: np.ndarray) -> 'PhotoModel':
+    def fit(self, E: np.ndarray, y: np.ndarray,
+            w: np.ndarray) -> 'PhotoModel':
         ok = ~np.isnan(E).any(axis=1)
-        self.prior = y.mean()
+        self.prior = np.average(y, weights=w)
         self.logreg = None
         if len(np.unique(y[ok])) == 2:
             self.logreg = make_pipeline(
                 StandardScaler(), LogisticRegression(**LOGREG_PARAMS),
-            ).fit(E[ok], y[ok])
+            ).fit(E[ok], y[ok], logisticregression__sample_weight=w[ok])
         return self
 
     def predict(self, E: np.ndarray) -> np.ndarray:
@@ -67,32 +68,34 @@ def photo_matrix(meta: pd.DataFrame,
     return np.stack(rows)
 
 
-def _inner_photo_proba(E: np.ndarray, y: np.ndarray, groups: np.ndarray,
-                       seed: int) -> np.ndarray:
+def _inner_photo_proba(E: np.ndarray, y: np.ndarray, w: np.ndarray,
+                       groups: np.ndarray, seed: int) -> np.ndarray:
     """Фото-вероятность для трейна: каждую анкету оценивает LogReg,
     который её не видел (внутренняя CV)."""
     proba = np.zeros(len(y))
     cv = StratifiedGroupKFold(n_splits=N_SPLITS, shuffle=True,
                               random_state=seed)
     for tr, te in cv.split(X=E, y=y, groups=groups):
-        proba[te] = PhotoModel().fit(E[tr], y[tr]).predict(E[te])
+        proba[te] = PhotoModel().fit(E[tr], y[tr], w[tr]).predict(E[te])
     return proba
 
 
 def fit_model(X: pd.DataFrame | None, E: np.ndarray | None, y: np.ndarray,
-              groups: np.ndarray, seed: int) -> tuple:
+              w: np.ndarray, groups: np.ndarray, seed: int) -> tuple:
     """Обучение версии: X — признаки анкеты, E — эмбеддинги фото; что-то
-    из них может быть None. Возвращает (фото-модель, CatBoost), где
-    отсутствующая часть — None."""
+    из них может быть None. w — веса анкет (случайно показанная слабая
+    анкета весит за всех, которых модель пропустила). Возвращает
+    (фото-модель, CatBoost), где отсутствующая часть — None."""
     # 1. Фото-модель на всём переданном трейне (для предсказаний на новых)
-    photo = PhotoModel().fit(E, y) if E is not None else None
+    photo = PhotoModel().fit(E, y, w) if E is not None else None
     if X is None:
         return photo, None
 
     # 2. CatBoost учится на честной фото-вероятности из внутренней CV
     if E is not None:
-        X = X.assign(photo_proba=_inner_photo_proba(E, y, groups, seed))
-    catboost = make_catboost(seed).fit(X=X, y=y, cat_features=CAT_FEATURES)
+        X = X.assign(photo_proba=_inner_photo_proba(E, y, w, groups, seed))
+    catboost = make_catboost(seed).fit(
+        X=X, y=y, sample_weight=w, cat_features=CAT_FEATURES)
     return photo, catboost
 
 

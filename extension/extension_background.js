@@ -5,6 +5,10 @@
 // 1. Настройки
 const SERVER_URL = 'http://127.0.0.1:8765/swipe';
 const HEALTH_URL = 'http://127.0.0.1:8765/health';
+const SCORE_URL = 'http://127.0.0.1:8765/score';
+// Chrome держит не больше 6 соединений к серверу: если пачка анкет займёт
+// все, /health не уложится в таймаут и вкладка решит, что сервер упал
+const SCORE_PARALLEL = 2;
 const HEALTH_TIMEOUT_MS = 1500;
 const QUEUE_KEY = 'queue';
 const FAILED_KEY = 'failed'; // записи, которые сервер отверг (4xx)
@@ -106,11 +110,50 @@ const checkServer = async () => {
   return { serverUp, queued, lastSaved: stored[LAST_SAVED_KEY] };
 };
 
-// 6. Подписки
+// 6. Скор анкеты для режимов фильтра и автомата; null — сервер или
+//    модель недоступны. Не больше SCORE_PARALLEL запросов сразу, по
+//    порядку: первые анкеты пачки оцениваются первыми
+let scoreActive = 0;
+const scoreQueue = [];
+const acquireScore = () => {
+  if (scoreActive < SCORE_PARALLEL) {
+    scoreActive += 1;
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => scoreQueue.push(resolve));
+};
+// Освободившееся место сразу переходит следующему в очереди
+const releaseScore = () => {
+  const next = scoreQueue.shift();
+  if (next) next();
+  else scoreActive -= 1;
+};
+
+const score = async ({ rec, page }) => {
+  await acquireScore();
+  try {
+    const response = await fetch(SCORE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rec, page }),
+    });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  } finally {
+    releaseScore();
+  }
+};
+
+// 7. Подписки
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === 'ping') {
     checkServer().then(sendResponse);
     return true; // ответ придёт асинхронно
+  }
+  if (message?.type === 'score') {
+    score(message).then(sendResponse);
+    return true;
   }
   if (message?.type !== 'swipe') return;
   mutate(QUEUE_KEY, (queue) => [...queue, message.record])

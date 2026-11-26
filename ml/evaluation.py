@@ -8,37 +8,53 @@ from sklearn.model_selection import StratifiedGroupKFold
 from pipeline import N_SPLITS, fit_model, predict_model
 
 N_REPEATS = 5
-TARGET_RECALL = 0.9
 REPORT_RECALLS = (0.9, 0.8)  # уровни recall для метрик Precision/PPR
 
 
-def recall_threshold(y: np.ndarray, proba: np.ndarray,
-                     recall: float = TARGET_RECALL) -> float:
-    """Порог, при котором показывается доля recall всех лайков."""
-    liked = np.sort(proba[y == 1])
-    # Поправка 1e-9: (1 - 0.9) * 10 в float чуть меньше 1
-    n_below = int(np.floor((1 - recall) * len(liked) + 1e-9))
-    return float(liked[n_below])
+def recall_tag(recall: float) -> str:
+    return f'R{round(recall * 100)}'
 
 
-def metrics(y: np.ndarray, proba: np.ndarray) -> dict[str, float]:
-    """Метрики в процентах. R90 (R80) — порог, ловящий 90 % (80 %) лайков:
-    Precision — доля лайков среди показанных, PPR — доля показанных."""
+def recall_threshold(y: np.ndarray, proba: np.ndarray, w: np.ndarray,
+                     recall: float) -> float:
+    """Порог, при котором показывается доля recall всех лайков (с учётом
+    весов: случайно показанная слабая анкета весит за всех пропущенных)."""
+    # 1. Лайки по возрастанию вероятности и вес лайков ниже каждого из них
+    liked = y == 1
+    order = np.argsort(proba[liked], kind='stable')
+    p, weights = proba[liked][order], w[liked][order]
+    below = np.cumsum(weights) - weights
+
+    # 2. Самый высокий порог, под которым теряется не больше 1 - recall
+    # веса лайков. Поправка 1e-9: (1 - 0.9) * 10 в float чуть меньше 1
+    budget = (1 - recall) * weights.sum() + 1e-9
+    return float(p[np.nonzero(below <= budget)[0][-1]])
+
+
+def metrics(y: np.ndarray, proba: np.ndarray,
+            w: np.ndarray) -> dict[str, float]:
+    """Метрики в процентах с весами анкет. R90 (R80) — порог, ловящий 90 %
+    (80 %) лайков: Precision — доля лайков среди показанных, PPR — доля
+    показанных."""
     # 1. Метрики ранжирования
-    scores = {'ROC-AUC': roc_auc_score(y, proba) * 100,
-              'PR-AUC': average_precision_score(y, proba) * 100}
+    scores = {
+        'ROC-AUC': roc_auc_score(y, proba, sample_weight=w) * 100,
+        'PR-AUC': average_precision_score(y, proba, sample_weight=w) * 100,
+    }
 
     # 2. Precision и PPR на каждом уровне recall
     for recall in REPORT_RECALLS:
-        shown = proba >= recall_threshold(y, proba, recall=recall)
-        tag = f'R{round(recall * 100)}'
-        scores[f'Precision@{tag}'] = y[shown].mean() * 100
-        scores[f'PPR@{tag}'] = shown.mean() * 100
+        shown = proba >= recall_threshold(y, proba, w, recall=recall)
+        tag = recall_tag(recall)
+        scores[f'Precision@{tag}'] = np.average(y[shown],
+                                                weights=w[shown]) * 100
+        scores[f'PPR@{tag}'] = w[shown].sum() / w.sum() * 100
     return scores
 
 
 def cv_predict(X: pd.DataFrame | None, E: np.ndarray | None, y: np.ndarray,
-               groups: np.ndarray, seed: int) -> tuple[np.ndarray, list]:
+               w: np.ndarray, groups: np.ndarray,
+               seed: int) -> tuple[np.ndarray, list]:
     """Внешняя CV. Возвращает предсказания на всех анкетах (каждую оценивает
     модель, которая её не видела) и метрики каждой модели на её трейне."""
     oof, train_scores = np.zeros(len(y)), []
@@ -50,11 +66,11 @@ def cv_predict(X: pd.DataFrame | None, E: np.ndarray | None, y: np.ndarray,
         E_tr, E_te = (None, None) if E is None else (E[tr], E[te])
 
         # 2. Обучение, предсказания на тесте и метрики на трейне
-        models = fit_model(X=X_tr, E=E_tr, y=y[tr], groups=groups[tr],
-                           seed=seed)
+        models = fit_model(X=X_tr, E=E_tr, y=y[tr], w=w[tr],
+                           groups=groups[tr], seed=seed)
         oof[te] = predict_model(models, X=X_te, E=E_te)
-        train_scores.append(
-            metrics(y[tr], predict_model(models, X=X_tr, E=E_tr)))
+        train_scores.append(metrics(
+            y[tr], predict_model(models, X=X_tr, E=E_tr), w[tr]))
     return oof, train_scores
 
 
@@ -66,22 +82,26 @@ def _summary(scores: list[dict]) -> dict:
 
 
 def cross_validate(X: pd.DataFrame | None, E: np.ndarray | None,
-                   y: np.ndarray, groups: np.ndarray) -> tuple[dict, float]:
-    """N_REPEATS повторов CV. Возвращает метрики и рабочий порог R90.
+                   y: np.ndarray, w: np.ndarray,
+                   groups: np.ndarray) -> tuple[dict, dict]:
+    """N_REPEATS повторов CV. Возвращает метрики и пороги R90, R80.
 
     Метрики: test — на невиденных анкетах (разброс по повторам), train —
     те же модели на своём трейне (разброс по всем фолдам). Порог — среднее
-    порогов R90 повторов.
+    порогов повторов.
     """
     # 1. Повторы CV
-    test, train, thresholds = [], [], []
+    test, train = [], []
+    thresholds = {recall_tag(r): [] for r in REPORT_RECALLS}
     for seed in range(N_REPEATS):
-        oof, fold_train = cv_predict(X=X, E=E, y=y, groups=groups,
+        oof, fold_train = cv_predict(X=X, E=E, y=y, w=w, groups=groups,
                                      seed=seed)
-        test.append(metrics(y, oof))
+        test.append(metrics(y, oof, w))
         train += fold_train
-        thresholds.append(recall_threshold(y, oof))
+        for recall in REPORT_RECALLS:
+            thresholds[recall_tag(recall)].append(
+                recall_threshold(y, oof, w, recall=recall))
 
     # 2. Сводка
     return ({'test': _summary(test), 'train': _summary(train)},
-            float(np.mean(thresholds)))
+            {tag: float(np.mean(t)) for tag, t in thresholds.items()})

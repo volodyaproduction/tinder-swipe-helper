@@ -19,7 +19,8 @@ DUPLICATE_SIMILARITY = 0.98
 
 def load_dataset(until: int | None = None
                  ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Признаки X и служебная таблица meta (папка, user_id, метка, фото).
+    """Признаки X и служебная таблица meta (папка, user_id, метка, вес,
+    фото).
 
     Строки идут по порядку папок, то есть по времени свайпа. Берутся только
     дописанные свайпы с известным действием и анкетой (unknown — случайные).
@@ -31,7 +32,7 @@ def load_dataset(until: int | None = None
                    key=lambda p: int(p.parent.name))
     if until is not None:
         paths = [p for p in paths if int(p.parent.name) <= until]
-    features, meta, skipped = [], [], 0
+    features, meta, skipped, by_model = [], [], 0, 0
     for path in tqdm(paths, desc='Свайпы'):
         # 1. Отсев неподходящих записей
         swipe = json.loads(path.read_text())
@@ -39,7 +40,17 @@ def load_dataset(until: int | None = None
             skipped += swipe.get('action') != 'unknown'
             continue
 
-        # 2. Признаки и фото по позициям анкеты (None — не скачалось
+        # 2. Свайп модели — её решение, а не метка. Слабая анкета, которую
+        # фильтр случайно показал, весит за все пропущенные моделью
+        inference = swipe.get('inference') or {}
+        if inference.get('by') == 'model':
+            by_model += 1
+            continue
+        weight = 1.0
+        if inference.get('by') == 'explore':
+            weight = 1 / inference['explore_rate']
+
+        # 3. Признаки и фото по позициям анкеты (None — не скачалось
         # или файл удалён)
         folder = path.parent
         photos = [folder / p if p and (folder / p).exists() else None
@@ -50,13 +61,17 @@ def load_dataset(until: int | None = None
             'folder': folder.name,
             'user_id': swipe['user_id'],
             'y': LABELS[swipe['action']],
+            'w': weight,
             'photos': photos,
         })
     if skipped:
         print(f'Пропущено записей без анкеты или с неизвестным действием: '
               f'{skipped}')
+    if by_model:
+        print(f'Пропущено свайпов модели: {by_model}')
     return (pd.DataFrame(features),
-            pd.DataFrame(meta, columns=['folder', 'user_id', 'y', 'photos']))
+            pd.DataFrame(meta,
+                         columns=['folder', 'user_id', 'y', 'w', 'photos']))
 
 
 def make_groups(meta: pd.DataFrame,

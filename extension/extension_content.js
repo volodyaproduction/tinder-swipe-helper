@@ -1,5 +1,8 @@
 // Мост между страницей и background: хранит анкеты из ленты, следит за
 // поведением на текущей карточке и при свайпе собирает полную запись.
+// recsCache и photoOwners читает extension_autoswipe.js (у content scripts
+// общая область видимости), а он отдаёт сюда scoreRecs, takeInference и
+// notifySwipe.
 
 // 1. Состояние
 const MESSAGE_SOURCE = 'tinder-swipe-logger';
@@ -69,6 +72,13 @@ const handlers = {
         photoOwners.set(path, { userId, n });
       }
     }
+    // Скор заранее, пока анкеты не на экране. Ошибка кнопок модели не
+    // должна мешать журналу
+    try {
+      scoreRecs(source, recs);
+    } catch (error) {
+      console.warn('[swipe-logger] скор не запрошен', error);
+    }
   },
 
   // 4.2. Загрузилась картинка: запоминаем самое дальнее фото анкеты
@@ -88,6 +98,12 @@ const handlers = {
     const cached = recsCache.get(userId);
     if (!cached) console.warn('[swipe-logger] анкеты нет в кэше:', userId);
     const behavior = takeBehavior(userId, page);
+    let inference = null; // кто решил и скор; без них свайп всё равно пишем
+    try {
+      inference = takeInference(userId);
+    } catch (error) {
+      console.warn('[swipe-logger] нет пометки модели', error);
+    }
     forgetUser(userId);
     const record = {
       id: crypto.randomUUID(), // по нему отсеиваются повторные доставки
@@ -99,6 +115,7 @@ const handlers = {
       request,
       response,
       behavior,
+      inference,
       rec: cached?.rec ?? null,
     };
     try {
@@ -106,6 +123,11 @@ const handlers = {
         .catch(showDisconnected);
     } catch {
       showDisconnected();
+    }
+    try {
+      notifySwipe(userId); // кнопка модели ждёт, что Tinder принял свайп
+    } catch (error) {
+      console.warn('[swipe-logger]', error);
     }
   },
 };
@@ -145,7 +167,7 @@ const showBanner = (id, text, background) => {
 
 const hideBanner = (id) => document.getElementById(id)?.remove();
 
-// 6. Зелёная строка в правом нижнем углу, пока всё работает: итог
+// 6. Зелёная плашка справа по центру, пока всё работает: итог
 //    последнего сохранённого свайпа, как в консоли сервера
 const PROFILE_LABELS = { true: 'да', false: 'нет', null: '?' };
 
@@ -157,23 +179,29 @@ const showSaved = (last) => {
     Object.assign(corner.style, {
       position: 'fixed',
       right: '16px',
-      bottom: '16px',
+      top: 'calc(50% + 6px)', // справа по центру, под кнопками режимов
+      maxWidth: '260px',
       zIndex: '2147483646',
       padding: '8px 12px',
       borderRadius: '8px',
       background: 'rgba(26, 127, 55, 0.9)',
       color: '#fff',
-      font: '13px sans-serif',
+      font: '16px sans-serif',
+      whiteSpace: 'pre-line', // \n в тексте — перенос строки
       pointerEvents: 'none', // клики проходят сквозь плашку
     });
     document.documentElement.append(corner);
   }
+  // Каждый пункт с новой строки
   corner.textContent = last
-    ? `✓ ${new Date(last.ts).toLocaleTimeString('ru')} · ${last.folder}`
-      + ` ${last.action} · фото ${last.photos_ok}/${last.photos_total}`
-      + ` · ${((last.view_ms ?? 0) / 1000).toFixed(1)} с`
-      + ` · долистал ${last.photos_viewed ?? '?'}/${last.photos_total}`
-      + ` · профиль: ${PROFILE_LABELS[last.profile_opened ?? null]}`
+    ? [
+      `✓ ${new Date(last.ts).toLocaleTimeString('ru')}`,
+      `${last.folder} ${last.action}`,
+      `фото ${last.photos_ok}/${last.photos_total}`,
+      `${((last.view_ms ?? 0) / 1000).toFixed(1)} с`,
+      `долистал ${last.photos_viewed ?? '?'}/${last.photos_total}`,
+      `профиль: ${PROFILE_LABELS[last.profile_opened ?? null]}`,
+    ].join('\n')
     : '✓ Сервер работает';
 };
 

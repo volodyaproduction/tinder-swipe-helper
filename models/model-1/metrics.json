@@ -1,7 +1,7 @@
 {
   "version": "model-1",
   "description": "baseline-1 + фото-вероятность от LogReg из baseline-2, стекинг в CatBoost",
-  "date": "2026-11-27T01:20:49",
+  "date": "2026-11-27T01:39:43",
   "dataset": {
     "swipes": 1881,
     "likes": 71,
@@ -97,7 +97,10 @@
       }
     }
   },
-  "threshold": 0.09787211470945874,
+  "thresholds": {
+    "R90": 0.09787211470945874,
+    "R80": 0.1692380824796936
+  },
   "params": {
     "cv": "5 фолдов × 5 повторов",
     "catboost": {
