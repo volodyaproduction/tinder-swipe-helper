@@ -1,4 +1,6 @@
 data/
+data_compressed/
+data_original/
 *.har
 .venv/
 __pycache__/
