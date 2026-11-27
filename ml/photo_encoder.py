@@ -31,7 +31,10 @@ def load_encoder() -> tuple:
 
 
 def read_image(path: Path) -> Image.Image:
-    """Быстрое чтение фото: JPEG декодируется сразу в уменьшенном размере."""
+    """Быстрое чтение фото: JPEG декодируется сразу в уменьшенном размере.
+
+    Процессор SigLIP потом сплющивает фото в 224×224 без сохранения
+    пропорций — осознанно: паддинг и обрезка до квадрата хуже (README)."""
     image = Image.open(path)
     image.draft(mode='RGB', size=DRAFT_SIZE)
     return image.convert('RGB')

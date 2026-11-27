@@ -1,12 +1,12 @@
 {
   "version": "model-1",
   "description": "baseline-1 + фото-вероятность от LogReg из baseline-2, стекинг в CatBoost",
-  "date": "2026-11-27T02:09:56",
+  "date": "2026-11-28T02:58:41",
   "dataset": {
-    "swipes": 1886,
-    "likes": 71,
-    "groups": 1224,
-    "folders": "00001–01887"
+    "swipes": 1921,
+    "likes": 72,
+    "groups": 1232,
+    "folders": "00001–02003"
   },
   "features": {
     "n_numeric": 14,
@@ -46,60 +46,60 @@
   "cv": {
     "test": {
       "ROC-AUC": {
-        "mean": 88.88,
-        "std": 0.83
+        "mean": 89.26,
+        "std": 0.18
       },
       "PR-AUC": {
-        "mean": 23.35,
-        "std": 3.61
+        "mean": 21.69,
+        "std": 1.48
       },
       "Precision@R90": {
-        "mean": 12.58,
-        "std": 1.15
+        "mean": 12.54,
+        "std": 0.85
       },
       "PPR@R90": {
-        "mean": 27.17,
-        "std": 2.51
+        "mean": 25.76,
+        "std": 1.78
       },
       "Precision@R80": {
-        "mean": 15.25,
-        "std": 0.79
+        "mean": 15.03,
+        "std": 1.09
       },
       "PPR@R80": {
-        "mean": 19.86,
-        "std": 1.05
+        "mean": 19.18,
+        "std": 1.36
       }
     },
     "train": {
       "ROC-AUC": {
-        "mean": 98.97,
-        "std": 0.43
+        "mean": 98.85,
+        "std": 0.61
       },
       "PR-AUC": {
-        "mean": 79.91,
-        "std": 6.04
+        "mean": 78.28,
+        "std": 7.34
       },
       "Precision@R90": {
-        "mean": 56.11,
-        "std": 11.09
+        "mean": 53.14,
+        "std": 16.45
       },
       "PPR@R90": {
-        "mean": 6.37,
-        "std": 1.36
+        "mean": 6.78,
+        "std": 2.34
       },
       "Precision@R80": {
-        "mean": 69.74,
-        "std": 11.49
+        "mean": 65.59,
+        "std": 15.12
       },
       "PPR@R80": {
-        "mean": 4.48,
-        "std": 0.83
+        "mean": 4.68,
+        "std": 1.33
       }
     }
   },
   "thresholds": {
-    "R90": 0.11131610487022343,
-    "R80": 0.19211762590374465
+    "R90": 0.11374974695358983,
+    "R80": 0.19107756728295755
   },
   "params": {
     "cv": "5 фолдов × 5 повторов",
