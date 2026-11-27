@@ -41,10 +41,12 @@ def load_dataset(until: int | None = None
             continue
 
         # 2. Свайп модели — её решение, а не метка; ambiguous — неясно, кто
-        # свайпнул. Слабая анкета, которую фильтр отдал тебе по жребию,
-        # весит за все пропущенные моделью
+        # свайпнул; hidden — свайпнул вслепую, из-под шторки. Слабая анкета,
+        # которую фильтр отдал тебе по жребию, весит за все пропущенные
+        # моделью
         inference = swipe.get('inference') or {}
-        if inference.get('by') in ('model', 'ambiguous'):
+        if (inference.get('by') in ('model', 'ambiguous')
+                or inference.get('hidden')):
             by_model += 1
             continue
         weight = 1.0
@@ -69,7 +71,7 @@ def load_dataset(until: int | None = None
         print(f'Пропущено записей без анкеты или с неизвестным действием: '
               f'{skipped}')
     if by_model:
-        print(f'Пропущено свайпов модели и неясных: {by_model}')
+        print(f'Пропущено свайпов модели, неясных и вслепую: {by_model}')
     return (pd.DataFrame(features),
             pd.DataFrame(meta,
                          columns=['folder', 'user_id', 'y', 'w', 'photos']))

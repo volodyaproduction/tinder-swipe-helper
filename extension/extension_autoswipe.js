@@ -4,6 +4,7 @@
 // делает — решаешь ты. Часть слабых тоже отдаёт тебе (жребий): на них
 // модель учится видеть свои ошибки.
 // «Автомат» (A): модель сама ставит лайк сильной или ✕ слабой.
+// «Шторка» (S): фото анкет скрыты, пока модель не решит, что решать тебе.
 // Берёт recsCache и photoOwners из extension_content.js.
 
 // 1. Настройки
@@ -35,6 +36,17 @@ const READY = 'оценка готова';
 const SPIN_STYLE_ID = 'swipe-logger-spin';
 const PANEL_WIDTH = '200px'; // как у зелёной плашки под панелью
 const PREVIOUS_SCORE_MS = 2500; // сколько виден скор прошлой анкеты
+const CURTAIN_KEY = 'KeyS'; // шторка: фото скрыты, пока не нажал F или A
+const CURTAIN_STORAGE_KEY = 'curtain'; // вкл/выкл, chrome.storage.local
+const CURTAIN_BUTTON_ID = 'swipe-logger-curtain';
+const CURTAIN_BLUR = '40px';
+const BLUR_ATTR = 'data-swipe-logger-blur';
+const CURTAIN_ATTR = 'data-swipe-logger-curtain'; // на <html>
+// Клавиши Tinder, которые на закрытой анкете не действуют: свайпы (← → и
+// Enter — суперлайк) и раскрытие профиля (↑)
+const CURTAIN_BLOCKED_KEYS = new Set([
+  'ArrowLeft', 'ArrowRight', 'ArrowUp', 'Enter',
+]);
 
 // 2. Состояние
 const scores = new Map(); // user_id → Promise<{ score, threshold, model }>
@@ -46,6 +58,8 @@ let userInputAt = 0; // когда ты сам нажал клавишу или 
 let busy = false; // модель выполняет нажатие
 let swipeWaiters = [];
 let note = null; // { userId, text } — итог нажатия, пока анкета на экране
+let curtain = false; // шторка включена
+const opened = new Set(); // user_id анкет, открытых из-под шторки
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -65,6 +79,8 @@ const requestScore = (userId, rec, page) => {
 };
 
 function scoreRecs(source, recs) {
+  // Tinder мог отрисовать фото раньше, чем пришли их владельцы
+  if (curtain) markPhotos();
   if (!SCORED_SOURCE_RE.test(source)) return;
   for (const rec of recs) {
     const userId = rec.user._id;
@@ -93,8 +109,11 @@ function takeInference(userId) {
     by = userInputAt > modelPressed.get(userId) ? 'ambiguous' : 'model';
   }
   const mode = pressedMode.get(userId) ?? null;
+  const hidden = curtain && !opened.has(userId);
   if (result) showPreviousScore(result);
-  for (const map of [scores, scored, exploreDraws, pressedMode, modelPressed]) {
+  for (const map of [
+    scores, scored, exploreDraws, pressedMode, modelPressed, opened,
+  ]) {
     map.delete(userId);
   }
   return {
@@ -104,6 +123,9 @@ function takeInference(userId) {
     threshold: result?.threshold ?? null,
     model: result?.model ?? null,
     ...(by === 'explore' && { explore_rate: EXPLORE_RATE }),
+    // Свайпнута из-под шторки (фото были скрыты): твой такой свайп —
+    // решение вслепую, в обучение не идёт
+    ...(hidden && { hidden }),
   };
 }
 
@@ -187,16 +209,22 @@ const act = async (mode) => {
     pressedMode.set(userId, mode);
     render(`${MODE_LABELS[mode]}: ${SCORING}`);
     const result = await scoreOf(userId);
-    if (!result) return showNote(userId, 'нет оценки: сервер недоступен');
+    if (!result) {
+      // Без оценки решаешь ты: шторка не должна мешать
+      if (currentCard() === userId) reveal(userId);
+      return showNote(userId, 'нет оценки: сервер недоступен');
+    }
     if (currentCard() !== userId) return; // пока считали, свайпнул сам
 
-    // 7.2. Фильтр отдаёт тебе сильную и по жребию слабую. Жребий один раз
-    //      на анкету: повторное нажатие F его не перебрасывает
+    // 7.2. Фильтр отдаёт тебе сильную и по жребию слабую (открывает её
+    //      из-под шторки). Жребий один раз на анкету: повторное нажатие F
+    //      его не перебрасывает
     const strong = result.score >= result.threshold;
     if (mode === 'filter' && !strong && !exploreDraws.has(userId)) {
       exploreDraws.set(userId, Math.random() < EXPLORE_RATE);
     }
     if (mode === 'filter' && (strong || exploreDraws.get(userId))) {
+      reveal(userId);
       return showNote(userId, 'решай сам');
     }
 
@@ -233,8 +261,8 @@ function status() {
   return scores.has(userId) ? SCORING : 'нет оценки';
 }
 
-// 9. Панель справа по центру, над зелёной плашкой: состояние и две
-//    кнопки
+// 9. Панель справа по центру, над зелёной плашкой: состояние, кнопки
+//    режимов и шторки
 const spinner = () => {
   if (!document.getElementById(SPIN_STYLE_ID)) {
     const style = document.createElement('style');
@@ -287,13 +315,14 @@ const createPanel = () => {
   previous.style.display = 'none';
   previous.style.opacity = '0.7';
 
-  const buttons = Object.entries(MODE_KEYS).map(([code, name]) => {
+  // Кнопка: название и подпись под ним
+  const makeButton = (title, subtitleText, hint, onClick) => {
     const button = document.createElement('button');
     const subtitle = document.createElement('div');
-    subtitle.textContent = MODE_SUBTITLES[name];
+    subtitle.textContent = subtitleText;
     subtitle.style.font = '13px sans-serif';
-    button.append(`${MODE_LABELS[name]} · ${code.slice(3)}`, subtitle);
-    button.title = MODE_HINTS[name];
+    button.append(title, subtitle);
+    button.title = hint;
     button.tabIndex = -1;
     Object.assign(button.style, {
       padding: '6px 10px',
@@ -306,11 +335,26 @@ const createPanel = () => {
     });
     // Без фокуса: иначе Enter (суперлайк) нажал бы эту кнопку
     button.addEventListener('mousedown', (event) => event.preventDefault());
-    button.addEventListener('click', () => act(name));
+    button.addEventListener('click', onClick);
     return button;
-  });
-  panel.append(previous, label, ...buttons);
+  };
+  const buttons = Object.entries(MODE_KEYS).map(([code, name]) => makeButton(
+    `${MODE_LABELS[name]} · ${code.slice(3)}`,
+    MODE_SUBTITLES[name],
+    MODE_HINTS[name],
+    () => act(name),
+  ));
+  const curtainButton = makeButton(
+    '', // название с состоянием — в updateCurtainButton
+    'скрывает фото до F',
+    'Пока шторка включена, фото каждой анкеты размыты. F открывает '
+      + 'анкету, если решать тебе; слабую модель пропускает, не показав',
+    toggleCurtain,
+  );
+  curtainButton.id = CURTAIN_BUTTON_ID;
+  panel.append(previous, label, ...buttons, curtainButton);
   document.documentElement.append(panel);
+  updateCurtainButton();
   return panel;
 };
 
@@ -352,7 +396,7 @@ setInterval(() => {
 //     твоё нажатие или клик, кроме самих F, A и кнопок панели, запоминаем
 //     для пометки свайпа (раздел 4)
 const markUserInput = (event) => {
-  if (!event.isTrusted || MODE_KEYS[event.code]
+  if (!event.isTrusted || MODE_KEYS[event.code] || event.code === CURTAIN_KEY
     || event.target.closest?.(`#${PANEL_ID}`)) return;
   userInputAt = performance.now();
 };
@@ -364,6 +408,112 @@ document.addEventListener('keydown', (event) => {
     || event.altKey || target.isContentEditable
     || ['INPUT', 'TEXTAREA'].includes(target.tagName)) return;
   if (MODE_KEYS[event.code]) act(MODE_KEYS[event.code]);
+  if (event.code === CURTAIN_KEY) toggleCurtain();
 });
+
+// 11. Шторка: фото анкет из ленты размыты, пока ты не нажал F (или A).
+//     Закрыты все анкеты, а не только слабые: иначе по открытой было бы
+//     видно, что она сильная, и жребий explore перестал бы быть честным
+const curtainStyle = document.createElement('style');
+// Размытие действует, только пока на <html> флаг шторки: выключенная
+// шторка не оставит размытым фото, которое Tinder успел подменить
+curtainStyle.textContent = `html[${CURTAIN_ATTR}] [${BLUR_ATTR}] {`
+  + ` filter: blur(${CURTAIN_BLUR}) !important; }`;
+document.documentElement.append(curtainStyle);
+
+// 11.1. Пометка фото. Чужие картинки (аватарки мэтчей) не трогаем, а фото
+//       уже свайпнутой анкеты (её нет в photoOwners) оставляем как есть,
+//       чтобы оно не открылось, пока улетает
+const markPhoto = (element) => {
+  const userId = photoUserId(element);
+  if (userId) element.toggleAttribute(BLUR_ATTR, !opened.has(userId));
+};
+
+const markPhotos = (root = document) => {
+  if (root.matches?.(PHOTO_SELECTOR)) markPhoto(root);
+  root.querySelectorAll?.(PHOTO_SELECTOR).forEach(markPhoto);
+};
+
+// 11.2. Новые фото помечаем сразу при вставке, до отрисовки: следующая
+//       анкета в стопке не мелькает открытой. Наблюдаем, только пока
+//       шторка включена
+const photoObserver = new MutationObserver((mutations) => {
+  for (const { type, target, addedNodes } of mutations) {
+    if (type === 'childList') addedNodes.forEach((node) => markPhotos(node));
+    else if (target.matches(PHOTO_SELECTOR)) markPhoto(target);
+    else target.removeAttribute(BLUR_ATTR); // картинку подменили на чужую
+  }
+});
+
+const reveal = (userId) => {
+  opened.add(userId);
+  markPhotos();
+};
+
+// 11.3. На закрытой анкете твои ← → Enter ↑ не доходят до Tinder: свайп
+//       вслепую испортил бы метку. Слушатель на window в фазе захвата
+//       срабатывает раньше Tinder; программные нажатия модели проходят.
+//       Отпускание блокируем вслед за нажатием, даже если анкету уже
+//       открыли: Tinder свайпает на отпускании
+const heldKeys = new Set(); // заблокированные нажатия до отпускания
+const stop = (event) => {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+};
+
+window.addEventListener('keydown', (event) => {
+  const target = event.target;
+  if (!curtain || !event.isTrusted || !CURTAIN_BLOCKED_KEYS.has(event.key)
+    || event.ctrlKey || event.metaKey || event.altKey
+    || target.isContentEditable
+    || ['INPUT', 'TEXTAREA'].includes(target.tagName)) return;
+  const userId = currentCard();
+  if (!userId || opened.has(userId)) return;
+  stop(event);
+  heldKeys.add(event.key);
+  showNote(userId, 'сначала F или A');
+}, true);
+
+window.addEventListener('keyup', (event) => {
+  if (event.isTrusted && heldKeys.delete(event.key)) stop(event);
+}, true);
+
+// 11.4. Включение: кнопка или S, состояние переживает перезагрузку
+function updateCurtainButton() {
+  const button = document.getElementById(CURTAIN_BUTTON_ID);
+  if (!button) return;
+  button.firstChild.textContent = `Шторка: ${curtain ? 'вкл' : 'выкл'}`
+    + ` · ${CURTAIN_KEY.slice(3)}`;
+  button.style.background = curtain
+    ? 'rgba(26, 127, 55, 0.9)'
+    : 'rgba(60, 60, 60, 0.9)';
+}
+
+const setCurtain = (on) => {
+  curtain = on;
+  document.documentElement.toggleAttribute(CURTAIN_ATTR, on);
+  if (on) {
+    markPhotos();
+    photoObserver.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style', 'src'],
+    });
+  } else {
+    photoObserver.disconnect();
+  }
+  updateCurtainButton();
+};
+
+function toggleCurtain() {
+  setCurtain(!curtain);
+  chrome.storage.local.set({ [CURTAIN_STORAGE_KEY]: curtain })
+    .catch((error) => console.warn('[swipe-logger] шторка', error));
+}
+
+chrome.storage.local.get(CURTAIN_STORAGE_KEY)
+  .then((stored) => setCurtain(stored[CURTAIN_STORAGE_KEY] === true))
+  .catch((error) => console.warn('[swipe-logger] шторка', error));
 
 render('');
