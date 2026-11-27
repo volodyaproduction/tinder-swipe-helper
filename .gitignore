@@ -3,6 +3,7 @@ data_compressed/
 data_original/
 *.har
 .venv/
+.env
 __pycache__/
 misc/
 ml/cache/

@@ -4,6 +4,7 @@
 import asyncio
 import io
 import logging
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,6 +13,7 @@ import httpx
 import joblib
 import numpy as np
 import pandas as pd
+from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "ml"))  # модули ml/ и классы внутри joblib
@@ -31,9 +33,12 @@ from photo_encoder import (  # noqa: E402
 )
 from pipeline import predict_model  # noqa: E402
 
-# 1. Настройки
+# 1. Настройки. Переменные окружения — из server/.env; заданные при
+#    запуске важнее
+load_dotenv(dotenv_path=Path(__file__).resolve().parent / ".env")
 MODEL_VERSION = "model-1"
-RECALL = "R80"  # рабочий порог: показываются 80 % лайков
+# Рабочий порог: R90 — показываются 90 % лайков, R80 — 80 %
+RECALL = os.environ.get("TINDER_RECALL", "R90")
 PHOTOS_TIMEOUT = 20  # общий предел на скачивание фото анкеты, с
 
 # Без предупреждений о конфиге SigLIP 2 (текстовая часть нам не нужна)
@@ -54,6 +59,11 @@ class Scorer:
             raise RuntimeError(f"{path}: модель обучена на другом энкодере")
         self.models = (bundle["photo_model"], bundle["catboost"])
         self.use_photo = bundle["photo"]
+        if RECALL not in bundle["thresholds"]:
+            raise RuntimeError(
+                f"TINDER_RECALL={RECALL}: такого порога нет, есть "
+                f"{', '.join(bundle['thresholds'])}"
+            )
         self.threshold = bundle["thresholds"][RECALL]
 
         # 2. Энкодер фото грузим, только если версия смотрит на фото
