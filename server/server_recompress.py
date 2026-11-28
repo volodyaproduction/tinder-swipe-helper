@@ -6,7 +6,7 @@
 Повторный запуск докопирует только то, чего в копии ещё нет. Порядок:
 запустить, проверить копию, остановить сервер, запустить ещё раз (доберёт
 свежие свайпы), поменять папки местами.
-Запуск: cd server && .venv/bin/python server_recompress.py
+Запуск: cd server && ../.venv/bin/python server_recompress.py
 """
 
 import shutil

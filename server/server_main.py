@@ -1,6 +1,6 @@
 """HTTP-сервер: принимает свайпы от расширения и сохраняет их локально.
 
-Запуск: .venv/bin/python server_main.py
+Запуск: cd server && ../.venv/bin/python server_main.py
 """
 
 from contextlib import asynccontextmanager
