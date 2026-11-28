@@ -1,7 +1,7 @@
 """Обучение версий на текущих данных: CV-метрики + финальная модель.
 
-Результаты каждой версии → results/<версия>/, сводная таблица →
-results/README.md.
+Результаты каждой версии → models/<версия>/, сводная таблица →
+models/README.md.
 """
 
 import argparse
@@ -27,7 +27,7 @@ from pipeline import (
 )
 from versions import VERSIONS, Version
 
-MODELS_DIR = Path(__file__).resolve().parent / 'results'
+MODELS_DIR = Path(__file__).resolve().parent.parent / 'models'
 SEED = 0
 PHOTO_FEATURE = 'LogReg на среднем эмбеддинге всех фото (SigLIP 2)'
 
@@ -76,7 +76,7 @@ def save_version(name: str, version: Version, models: tuple,
     out.mkdir(parents=True, exist_ok=True)
     photo, catboost = models
 
-    # 1. Модель: для предсказания нужны ещё model/ (признаки, PhotoModel)
+    # 1. Модель: для предсказания нужны ещё training/ (признаки, PhotoModel)
     # и энкодер той же ревизии
     joblib.dump(value={
         'photo_model': photo, 'catboost': catboost,

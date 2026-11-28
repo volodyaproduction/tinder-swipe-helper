@@ -6,6 +6,6 @@ data_original/
 .env
 __pycache__/
 misc/
-model/cache/
-model/results/*/model.joblib
+training/cache/
+models/*/model.joblib
 .DS_Store

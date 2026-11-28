@@ -26,12 +26,12 @@
 
   <rect class="box" x="203" y="40" width="148" height="80" rx="10"/>
   <text x="277" y="64" class="t" text-anchor="middle">Pillow</text>
-  <text x="277" y="84" class="s" text-anchor="middle">чтение фото,</text>
-  <text x="277" y="100" class="s" text-anchor="middle">сплющить в 224 × 224</text>
+  <text x="277" y="84" class="s" text-anchor="middle">чтение JPEG</text>
+  <text x="277" y="100" class="s" text-anchor="middle">с уменьшением</text>
 
   <rect class="key" x="376" y="40" width="148" height="80" rx="10"/>
   <text x="450" y="64" class="t" text-anchor="middle">SigLIP 2 base</text>
-  <text x="450" y="84" class="s" text-anchor="middle">196 патчей 16 × 16</text>
+  <text x="450" y="84" class="s" text-anchor="middle">сплющить в 224 × 224</text>
   <text x="450" y="100" class="s" text-anchor="middle">→ вектор 768 на фото</text>
 
   <rect class="box" x="549" y="40" width="148" height="80" rx="10"/>
@@ -68,7 +68,7 @@
   <rect class="box" x="722" y="190" width="148" height="80" rx="10"/>
   <text x="796" y="214" class="t" text-anchor="middle">Порог R90</text>
   <text x="796" y="234" class="s" text-anchor="middle">≥ — решай сам</text>
-  <text x="796" y="250" class="s" text-anchor="middle">&lt; — модель жмёт ✕</text>
+  <text x="796" y="250" class="s" text-anchor="middle">&lt; — ✕, 10 % — тебе</text>
 
   <path class="line" d="M796 120 V155 H450 V188" marker-end="url(#arrow)"/>
   <text x="623" y="148" class="s" text-anchor="middle">26-й признак</text>
