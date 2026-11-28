@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="warm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F3C9A9"/>
+      <stop offset="1" stop-color="#C4747F"/>
+    </linearGradient>
+    <linearGradient id="cool" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BFD8EC"/>
+      <stop offset="1" stop-color="#7F92CC"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.6" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.65"/>
+    </linearGradient>
+    <filter id="blur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <clipPath id="cardL"><rect x="54" y="114" width="190" height="280" rx="14"/></clipPath>
+    <clipPath id="cardR"><rect x="484" y="114" width="190" height="280" rx="14"/></clipPath>
+  </defs>
+
+  <rect width="860" height="470" rx="16" fill="#F6F5F2"/>
+
+  <!-- 1. Слабая анкета: шторка, модель свайпает сама -->
+  <rect x="30" y="30" width="390" height="410" rx="12" fill="#FFFFFF" stroke="#E4E2DC"/>
+  <text x="54" y="66" font-size="18" font-weight="600" fill="#2C2C2A">Слабая анкета</text>
+  <text x="54" y="90" font-size="13" fill="#7A776F">скор 3,1 % — ниже порога 11,4 %</text>
+  <g clip-path="url(#cardL)">
+    <g filter="url(#blur)">
+      <rect x="54" y="114" width="190" height="280" fill="url(#warm)"/>
+      <circle cx="149" cy="220" r="36" fill="#6B4E57"/>
+      <ellipse cx="149" cy="340" rx="74" ry="64" fill="#6B4E57"/>
+    </g>
+    <rect x="54" y="114" width="190" height="280" fill="url(#shade)"/>
+    <text x="70" y="378" font-size="20" font-weight="700" fill="#FFFFFF">Аня <tspan font-weight="400">27</tspan></text>
+  </g>
+  <rect x="268" y="132" width="34" height="34" rx="7" fill="#3A3A38"/>
+  <text x="285" y="155" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">F</text>
+  <text x="312" y="154" font-size="14" fill="#2C2C2A">Фильтр</text>
+  <path d="M285 180 v38" stroke="#B4B1A8" stroke-width="2"/>
+  <path d="M279 212 l6 8 l6 -8" fill="none" stroke="#B4B1A8" stroke-width="2"/>
+  <circle cx="285" cy="250" r="18" fill="#FCE8E6" stroke="#D9534F"/>
+  <path d="M278 243 l14 14 M292 243 l-14 14" stroke="#D9534F" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="312" y="246" font-size="14" fill="#2C2C2A">модель</text>
+  <text x="312" y="264" font-size="14" fill="#2C2C2A">свайпает ✕</text>
+  <text x="268" y="312" font-size="12.5" fill="#7A776F">Фото так и остались</text>
+  <text x="268" y="330" font-size="12.5" fill="#7A776F">скрыты: на слабую</text>
+  <text x="268" y="348" font-size="12.5" fill="#7A776F">анкету ты не тратишь</text>
+  <text x="268" y="366" font-size="12.5" fill="#7A776F">ни секунды</text>
+
+  <!-- 2. Сильная анкета: модель отдаёт решение тебе -->
+  <rect x="440" y="30" width="390" height="410" rx="12" fill="#FFFFFF" stroke="#E4E2DC"/>
+  <text x="484" y="66" font-size="18" font-weight="600" fill="#2C2C2A">Сильная анкета</text>
+  <text x="484" y="90" font-size="13" fill="#7A776F">скор 34 % — выше порога 11,4 %</text>
+  <g clip-path="url(#cardR)">
+    <rect x="484" y="114" width="190" height="280" fill="url(#cool)"/>
+    <circle cx="579" cy="220" r="36" fill="#4A5582"/>
+    <ellipse cx="579" cy="340" rx="74" ry="64" fill="#4A5582"/>
+    <rect x="484" y="114" width="190" height="280" fill="url(#shade)"/>
+    <text x="500" y="378" font-size="20" font-weight="700" fill="#FFFFFF">Лиза <tspan font-weight="400">25</tspan></text>
+  </g>
+  <rect x="698" y="132" width="34" height="34" rx="7" fill="#3A3A38"/>
+  <text x="715" y="155" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">F</text>
+  <text x="742" y="154" font-size="14" fill="#2C2C2A">Фильтр</text>
+  <path d="M715 180 v38" stroke="#B4B1A8" stroke-width="2"/>
+  <path d="M709 212 l6 8 l6 -8" fill="none" stroke="#B4B1A8" stroke-width="2"/>
+  <rect x="698" y="234" width="104" height="32" rx="16" fill="#E3F2E6" stroke="#3E8E4F"/>
+  <text x="750" y="255" font-size="14" font-weight="600" fill="#2D6B3B" text-anchor="middle">решай сам</text>
+  <text x="698" y="312" font-size="12.5" fill="#7A776F">Шторка открылась,</text>
+  <text x="698" y="330" font-size="12.5" fill="#7A776F">♥ или ✕ ставишь ты.</text>
+  <text x="698" y="348" font-size="12.5" fill="#7A776F">Эти решения — новые</text>
+  <text x="698" y="366" font-size="12.5" fill="#7A776F">метки для обучения</text>
+</svg>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="photo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BFD8EC"/>
+      <stop offset="1" stop-color="#7F92CC"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.6" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.65"/>
+    </linearGradient>
+    <clipPath id="card"><rect x="110" y="92" width="180" height="262" rx="12"/></clipPath>
+  </defs>
+
+  <rect width="900" height="420" rx="16" fill="#F6F5F2"/>
+
+  <!-- 1. Браузер: Tinder + панель расширения -->
+  <rect x="20" y="20" width="500" height="380" rx="10" fill="#FFFFFF" stroke="#D9D6CE"/>
+  <path d="M20 30 a10 10 0 0 1 10 -10 h480 a10 10 0 0 1 10 10 v24 h-500 z" fill="#EDEBE6"/>
+  <circle cx="38" cy="37" r="5" fill="#E96B5F"/>
+  <circle cx="54" cy="37" r="5" fill="#E8B64C"/>
+  <circle cx="70" cy="37" r="5" fill="#5FB55A"/>
+  <rect x="90" y="27" width="300" height="20" rx="10" fill="#FFFFFF"/>
+  <text x="104" y="41" font-size="11.5" fill="#5F5E5A">tinder.com/app/recs</text>
+  <text x="270" y="78" font-size="11" fill="#9A978F" text-anchor="middle">Tinder</text>
+
+  <g clip-path="url(#card)">
+    <rect x="110" y="92" width="180" height="262" fill="url(#photo)"/>
+    <circle cx="200" cy="188" r="32" fill="#4A5582"/>
+    <ellipse cx="200" cy="300" rx="68" ry="58" fill="#4A5582"/>
+    <rect x="110" y="92" width="180" height="262" fill="url(#shade)"/>
+    <text x="124" y="338" font-size="18" font-weight="700" fill="#FFFFFF">Лиза <tspan font-weight="400">25</tspan></text>
+  </g>
+  <circle cx="170" cy="376" r="15" fill="#FFFFFF" stroke="#D9D6CE"/>
+  <path d="M165 371 l10 10 M175 371 l-10 10" stroke="#D9534F" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="230" cy="376" r="15" fill="#FFFFFF" stroke="#D9D6CE"/>
+  <text x="230" y="381" font-size="14" fill="#E0457B" text-anchor="middle">♥</text>
+
+  <text x="403" y="100" font-size="11" fill="#3E8E4F" text-anchor="middle">✓ оценка готова</text>
+  <rect x="330" y="110" width="146" height="40" rx="6" fill="#4A4A48"/>
+  <text x="403" y="127" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Фильтр · F</text>
+  <text x="403" y="142" font-size="9.5" fill="#E4E2DC" text-anchor="middle">✕ слабой, иначе решаешь ты</text>
+  <rect x="330" y="156" width="146" height="40" rx="6" fill="#4A4A48"/>
+  <text x="403" y="173" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Автомат · A</text>
+  <text x="403" y="188" font-size="9.5" fill="#E4E2DC" text-anchor="middle">сам ♥ или ✕</text>
+  <rect x="330" y="202" width="146" height="40" rx="6" fill="#3E8E4F"/>
+  <text x="403" y="219" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Шторка: вкл · S</text>
+  <text x="403" y="234" font-size="9.5" fill="#E3F2E6" text-anchor="middle">скрывает фото до F</text>
+  <rect x="330" y="250" width="146" height="92" rx="6" fill="#3E8E4F"/>
+  <text x="342" y="268" font-size="11" fill="#FFFFFF">✓ 02:49:27</text>
+  <text x="342" y="283" font-size="11" fill="#FFFFFF">02129 pass</text>
+  <text x="342" y="298" font-size="11" fill="#FFFFFF">фото 4/4</text>
+  <text x="342" y="313" font-size="11" fill="#FFFFFF">долистал 1/4</text>
+  <text x="342" y="328" font-size="11" fill="#FFFFFF">профиль: нет</text>
+  <text x="403" y="370" font-size="10.5" fill="#7A776F" text-anchor="middle">расширение Chrome</text>
+
+  <!-- 2. Терминал: локальный сервер -->
+  <rect x="540" y="20" width="340" height="380" rx="10" fill="#1F1F1E"/>
+  <path d="M540 30 a10 10 0 0 1 10 -10 h320 a10 10 0 0 1 10 10 v24 h-340 z" fill="#333331"/>
+  <circle cx="558" cy="37" r="5" fill="#E96B5F"/>
+  <circle cx="574" cy="37" r="5" fill="#E8B64C"/>
+  <circle cx="590" cy="37" r="5" fill="#5FB55A"/>
+  <text x="710" y="41" font-size="11" fill="#A8A59D" text-anchor="middle">server — 127.0.0.1:8765</text>
+  <g font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10.5" fill="#D8D6CF">
+    <text x="556" y="78"><tspan fill="#7FC27A">$</tspan> python server_main.py</text>
+    <text x="556" y="100" fill="#E8C770">Модель model-1, порог R90: 11.37 %</text>
+    <text x="556" y="116">Сервер работает: http://127.0.0.1:8765</text>
+    <text x="556" y="144">02:47:58 EVN 02127  pass [модель]</text>
+    <text x="568" y="160" fill="#A8A59D">фото: 5/5 | 1.2 с, скор 2.41 %</text>
+    <text x="556" y="184">02:48:31 EVN 02128  like</text>
+    <text x="568" y="200" fill="#A8A59D">фото: 6/6 | 21.4 с, долистал до 6/6</text>
+    <text x="568" y="216" fill="#A8A59D">профиль: да, скор 34.02 %</text>
+    <text x="556" y="240">02:49:27 EVN 02129  pass</text>
+    <text x="568" y="256" fill="#A8A59D">фото: 4/4 | 0.9 с, долистал до 1/4</text>
+    <text x="568" y="272" fill="#A8A59D">профиль: нет, скор 9.87 %</text>
+    <text x="556" y="296"><tspan fill="#7FC27A">▌</tspan></text>
+  </g>
+  <text x="710" y="370" font-size="10.5" fill="#A8A59D" text-anchor="middle">локальный сервер: журнал свайпов и модель</text>
+</svg>

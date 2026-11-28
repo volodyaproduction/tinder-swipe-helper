@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8E8B83"/>
+    </marker>
+  </defs>
+  <style>
+    .box { fill: #FFFFFF; stroke: #D9D6CE; }
+    .key { fill: #EEF1FB; stroke: #7F92CC; }
+    .t { font-size: 14px; font-weight: 600; fill: #2C2C2A; }
+    .s { font-size: 11.5px; fill: #6F6C64; }
+    .line { stroke: #8E8B83; stroke-width: 1.5; fill: none; }
+    .train { fill: #E1F5EE; stroke: #0F6E56; stroke-width: 0.7; }
+    .test { fill: #FAEEDA; stroke: #854F0B; stroke-width: 0.7; }
+  </style>
+
+  <rect width="900" height="560" rx="16" fill="#F6F5F2"/>
+
+  <!-- 1. Фото → фото-вероятность -->
+  <rect class="box" x="30" y="40" width="148" height="80" rx="10"/>
+  <rect x="52" y="58" width="22" height="30" rx="3" fill="#BFD8EC" stroke="#7F92CC"/>
+  <rect x="80" y="58" width="22" height="30" rx="3" fill="#F3C9A9" stroke="#C4747F"/>
+  <rect x="108" y="58" width="22" height="30" rx="3" fill="#D8E8C8" stroke="#7FA05F"/>
+  <text x="138" y="78" class="s">…</text>
+  <text x="104" y="108" class="s" text-anchor="middle">все фото анкеты</text>
+
+  <rect class="box" x="203" y="40" width="148" height="80" rx="10"/>
+  <text x="277" y="64" class="t" text-anchor="middle">Pillow</text>
+  <text x="277" y="84" class="s" text-anchor="middle">чтение фото,</text>
+  <text x="277" y="100" class="s" text-anchor="middle">сплющить в 224 × 224</text>
+
+  <rect class="key" x="376" y="40" width="148" height="80" rx="10"/>
+  <text x="450" y="64" class="t" text-anchor="middle">SigLIP 2 base</text>
+  <text x="450" y="84" class="s" text-anchor="middle">196 патчей 16 × 16</text>
+  <text x="450" y="100" class="s" text-anchor="middle">→ вектор 768 на фото</text>
+
+  <rect class="box" x="549" y="40" width="148" height="80" rx="10"/>
+  <text x="623" y="64" class="t" text-anchor="middle">Среднее</text>
+  <text x="623" y="84" class="s" text-anchor="middle">по всем фото</text>
+  <text x="623" y="100" class="s" text-anchor="middle">→ один вектор 768</text>
+
+  <rect class="key" x="722" y="40" width="148" height="80" rx="10"/>
+  <text x="796" y="64" class="t" text-anchor="middle">LogReg</text>
+  <text x="796" y="84" class="s" text-anchor="middle">→ фото-вероятность</text>
+  <text x="796" y="100" class="s" text-anchor="middle">лайка</text>
+
+  <path class="line" d="M178 80 H201" marker-end="url(#arrow)"/>
+  <path class="line" d="M351 80 H374" marker-end="url(#arrow)"/>
+  <path class="line" d="M524 80 H547" marker-end="url(#arrow)"/>
+  <path class="line" d="M697 80 H720" marker-end="url(#arrow)"/>
+
+  <!-- 2. Фото-вероятность + признаки анкеты → скор → решение -->
+  <rect class="box" x="30" y="190" width="321" height="80" rx="10"/>
+  <text x="190" y="214" class="t" text-anchor="middle">25 признаков анкеты</text>
+  <text x="190" y="234" class="s" text-anchor="middle">возраст, рост, расстояние, длина био,</text>
+  <text x="190" y="250" class="s" text-anchor="middle">работа, языки, цели, привычки…</text>
+
+  <rect class="key" x="376" y="190" width="148" height="80" rx="10"/>
+  <text x="450" y="214" class="t" text-anchor="middle">CatBoost</text>
+  <text x="450" y="234" class="s" text-anchor="middle">150 деревьев,</text>
+  <text x="450" y="250" class="s" text-anchor="middle">глубина 3</text>
+
+  <rect class="box" x="549" y="190" width="148" height="80" rx="10"/>
+  <text x="623" y="214" class="t" text-anchor="middle">Скор</text>
+  <text x="623" y="234" class="s" text-anchor="middle">вероятность</text>
+  <text x="623" y="250" class="s" text-anchor="middle">лайка</text>
+
+  <rect class="box" x="722" y="190" width="148" height="80" rx="10"/>
+  <text x="796" y="214" class="t" text-anchor="middle">Порог R90</text>
+  <text x="796" y="234" class="s" text-anchor="middle">≥ — решай сам</text>
+  <text x="796" y="250" class="s" text-anchor="middle">&lt; — модель жмёт ✕</text>
+
+  <path class="line" d="M796 120 V155 H450 V188" marker-end="url(#arrow)"/>
+  <text x="623" y="148" class="s" text-anchor="middle">26-й признак</text>
+  <path class="line" d="M351 230 H374" marker-end="url(#arrow)"/>
+  <path class="line" d="M524 230 H547" marker-end="url(#arrow)"/>
+  <path class="line" d="M697 230 H720" marker-end="url(#arrow)"/>
+
+  <!-- 3. Честная оценка: вложенная кросс-валидация -->
+  <rect x="30" y="310" width="840" height="220" rx="12" fill="#FFFFFF" stroke="#D9D6CE"/>
+  <text x="54" y="342" class="t">Как обучается без утечки</text>
+
+  <text x="54" y="374" class="s">Внешняя CV: 5 фолдов × 5 повторов</text>
+  <rect class="train" x="54" y="386" width="250" height="26" rx="4"/>
+  <text x="179" y="403" class="s" text-anchor="middle" fill="#0F6E56">трейн 80 %</text>
+  <rect class="test" x="310" y="386" width="64" height="26" rx="4"/>
+  <text x="342" y="403" class="s" text-anchor="middle" fill="#854F0B">тест</text>
+  <text x="54" y="440" class="s">Один человек — только в трейне или только</text>
+  <text x="54" y="456" class="s">в тесте: группы по user_id и почти</text>
+  <text x="54" y="472" class="s">одинаковым фото</text>
+
+  <text x="430" y="374" class="s">Внутри трейна — ещё 5 фолдов для LogReg</text>
+  <g>
+    <rect class="test" x="430" y="386" width="44" height="13" rx="3"/>
+    <rect class="train" x="478" y="386" width="44" height="13" rx="3"/>
+    <rect class="train" x="526" y="386" width="44" height="13" rx="3"/>
+    <rect class="train" x="574" y="386" width="44" height="13" rx="3"/>
+    <rect class="train" x="622" y="386" width="44" height="13" rx="3"/>
+    <rect class="train" x="430" y="403" width="44" height="13" rx="3"/>
+    <rect class="test" x="478" y="403" width="44" height="13" rx="3"/>
+    <rect class="train" x="526" y="403" width="44" height="13" rx="3"/>
+    <rect class="train" x="574" y="403" width="44" height="13" rx="3"/>
+    <rect class="train" x="622" y="403" width="44" height="13" rx="3"/>
+    <rect class="train" x="430" y="420" width="44" height="13" rx="3"/>
+    <rect class="train" x="478" y="420" width="44" height="13" rx="3"/>
+    <rect class="test" x="526" y="420" width="44" height="13" rx="3"/>
+    <rect class="train" x="574" y="420" width="44" height="13" rx="3"/>
+    <rect class="train" x="622" y="420" width="44" height="13" rx="3"/>
+    <rect class="train" x="430" y="437" width="44" height="13" rx="3"/>
+    <rect class="train" x="478" y="437" width="44" height="13" rx="3"/>
+    <rect class="train" x="526" y="437" width="44" height="13" rx="3"/>
+    <rect class="test" x="574" y="437" width="44" height="13" rx="3"/>
+    <rect class="train" x="622" y="437" width="44" height="13" rx="3"/>
+    <rect class="train" x="430" y="454" width="44" height="13" rx="3"/>
+    <rect class="train" x="478" y="454" width="44" height="13" rx="3"/>
+    <rect class="train" x="526" y="454" width="44" height="13" rx="3"/>
+    <rect class="train" x="574" y="454" width="44" height="13" rx="3"/>
+    <rect class="test" x="622" y="454" width="44" height="13" rx="3"/>
+  </g>
+  <text x="686" y="398" class="s">CatBoost учится</text>
+  <text x="686" y="414" class="s">на фото-вероятностях</text>
+  <text x="686" y="430" class="s">анкет, которых LogReg</text>
+  <text x="686" y="446" class="s">не видел — иначе он</text>
+  <text x="686" y="462" class="s">слепо верил бы фото</text>
+
+  <rect class="train" x="54" y="496" width="14" height="14" rx="3"/>
+  <text x="76" y="507" class="s">модель учится на этих анкетах</text>
+  <rect class="test" x="300" y="496" width="14" height="14" rx="3"/>
+  <text x="322" y="507" class="s">модель их не видела, ставит оценку</text>
+</svg>
