@@ -1,9 +1,9 @@
-"""Сводная таблица всех версий и история переобучений → models/README.md."""
+"""Сводная таблица всех версий и история переобучений → results/README.md."""
 
 import json
 from pathlib import Path
 
-MODELS_DIR = Path(__file__).resolve().parent.parent / 'models'
+MODELS_DIR = Path(__file__).resolve().parent / 'results'
 METRICS = ['ROC-AUC', 'PR-AUC', 'Precision@R90', 'PPR@R90',
            'Precision@R80', 'PPR@R80']
 HEADER = """# Модели
@@ -22,7 +22,7 @@ R90 (R80) — порог, при котором показываются 90 % (8
 оптимистичен; train у версий с фото немного завышен (фото-вероятность на \
 трейне считается моделью, которая эти анкеты видела).
 """
-HISTORY_NOTE = """Каждый запуск `ml/train.py` добавляет строку: видно, как \
+HISTORY_NOTE = """Каждый запуск `model/train.py` добавляет строку: видно, как \
 меняются метрики версии по мере накопления свайпов и смены параметров. \
 Только test; прочерк — метрики тогда ещё не считались."""
 
@@ -99,7 +99,7 @@ def _history(version: str) -> list[dict]:
 
 
 def write_summary() -> str:
-    """Собирает models/README.md из metrics.json и history.jsonl версий."""
+    """Собирает results/README.md из metrics.json и history.jsonl версий."""
     # 1. Текущие метрики версий: test / train
     infos = [json.loads(p.read_text())
              for p in sorted(MODELS_DIR.glob('*/metrics.json'))]

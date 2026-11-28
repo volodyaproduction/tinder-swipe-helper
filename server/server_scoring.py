@@ -1,5 +1,6 @@
 """Инференс: вероятность лайка для анкеты из ленты, пока она ещё не на
-экране. Модель и признаки — из ml/ (models/<версия>/model.joblib)."""
+экране. Модель и признаки — из model/ (model/results/<версия>/
+model.joblib)."""
 
 import asyncio
 import io
@@ -16,7 +17,7 @@ import pandas as pd
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "ml"))  # модули ml/ и классы внутри joblib
+sys.path.insert(0, str(ROOT / "model"))  # модули model/ и классы в joblib
 
 # Шум в консоли до импорта torch: предупреждение о distributed на macOS
 logging.getLogger(
@@ -53,7 +54,7 @@ class Scorer:
 
     def __init__(self) -> None:
         # 1. Модель версии и её порог
-        path = ROOT / "models" / MODEL_VERSION / "model.joblib"
+        path = ROOT / "model" / "results" / MODEL_VERSION / "model.joblib"
         bundle = joblib.load(filename=path)
         if bundle["encoder_revision"] != REVISION:
             raise RuntimeError(f"{path}: модель обучена на другом энкодере")
