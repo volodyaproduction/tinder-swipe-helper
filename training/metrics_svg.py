@@ -75,11 +75,8 @@ def write_metrics_svg(infos: list[dict], output: Path) -> None:
                   info['dataset']['likes']) for _, _, _, info in models}
     mixed = len(snapshots) > 1
     swipes, likes = dataset['swipes'], dataset['likes']
-    passes = swipes - likes
     like_pct = f'{100 * likes / swipes:.2f} %'.replace('.', ',')
-    pass_pct = f'{100 * passes / swipes:.2f} %'.replace('.', ',')
-    sample = (f'Свайпов {_count(swipes)} · лайков {_count(likes)} ({like_pct}) · '
-              f'дизлайков {_count(passes)} ({pass_pct})')
+    sample = f'Свайпов {_count(swipes)} · лайков {_count(likes)} ({like_pct})'
     if mixed:
         sample = 'Версии обучены на разных выборках. Размеры указаны в строках.'
     prior = dataset.get('weighted_like_rate_pct')

@@ -2,7 +2,7 @@
      viewBox="0 0 900 378" role="img" aria-labelledby="title desc"
      font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
   <title id="title">Метрики моделей</title>
-  <desc id="desc">Свайпов 1 978 · лайков 76 (3,84 %) · дизлайков 1 902 (96,16 %) Без модели. ROC-AUC 50.00, PR-AUC 3.52, Precision@R90 3.52, PPR@R90 90.00. Только анкета. ROC-AUC. Test 79.79 ± 0.83, train 92.37 ± 1.06. PR-AUC. Test 12.69 ± 0.80, train 45.43 ± 5.18. Precision@R90. Test 6.10 ± 0.66, train 12.18 ± 2.13. PPR@R90. Test 52.92 ± 5.47, train 26.73 ± 4.02. Только фото. ROC-AUC. Test 89.57 ± 0.58, train 97.41 ± 0.24. PR-AUC. Test 19.70 ± 1.08, train 50.03 ± 3.11. Precision@R90. Test 12.42 ± 1.08, train 38.32 ± 2.60. PPR@R90. Test 25.89 ± 2.07, train 8.32 ± 0.60. Фото + анкета. ROC-AUC. Test 89.43 ± 0.44, train 95.87 ± 0.55. PR-AUC. Test 21.70 ± 2.40, train 55.88 ± 5.00. Precision@R90. Test 13.30 ± 0.57, train 21.28 ± 2.70. PPR@R90. Test 24.08 ± 1.04, train 15.14 ± 1.83.</desc>
+  <desc id="desc">Свайпов 1 978 · лайков 76 (3,84 %) Без модели. ROC-AUC 50.00, PR-AUC 3.52, Precision@R90 3.52, PPR@R90 90.00. Только анкета. ROC-AUC. Test 79.79 ± 0.83, train 92.37 ± 1.06. PR-AUC. Test 12.69 ± 0.80, train 45.43 ± 5.18. Precision@R90. Test 6.10 ± 0.66, train 12.18 ± 2.13. PPR@R90. Test 52.92 ± 5.47, train 26.73 ± 4.02. Только фото. ROC-AUC. Test 89.57 ± 0.58, train 97.41 ± 0.24. PR-AUC. Test 19.70 ± 1.08, train 50.03 ± 3.11. Precision@R90. Test 12.42 ± 1.08, train 38.32 ± 2.60. PPR@R90. Test 25.89 ± 2.07, train 8.32 ± 0.60. Фото + анкета. ROC-AUC. Test 89.43 ± 0.44, train 95.87 ± 0.55. PR-AUC. Test 21.70 ± 2.40, train 55.88 ± 5.00. Precision@R90. Test 13.30 ± 0.57, train 21.28 ± 2.70. PPR@R90. Test 24.08 ± 1.04, train 15.14 ± 1.83.</desc>
   <style>
     svg {
       --ink: #24292F;
@@ -48,7 +48,7 @@
   <defs>
     <clipPath id="table"><rect x="18" y="44" width="864" height="280" rx="10"/></clipPath>
   </defs>
-  <text x="20" y="26" class="caption">Свайпов 1 978 · лайков 76 (3,84 %) · дизлайков 1 902 (96,16 %)</text>
+  <text x="20" y="26" class="caption">Свайпов 1 978 · лайков 76 (3,84 %)</text>
   <g clip-path="url(#table)">
     <rect class="header-bg" x="18" y="44" width="864" height="40"/>
     <text x="38" y="69" class="heading">Модель</text>
