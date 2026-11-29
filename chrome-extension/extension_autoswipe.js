@@ -1,5 +1,6 @@
 // Кнопки, по которым модель свайпает текущую анкету: одно нажатие — одно
 // действие, сама она ничего не листает.
+// Режимы под заголовком «Режим»:
 // «Фильтр» (F): слабую анкету модель пропускает (✕), на сильной ничего не
 // делает — решаешь ты. Часть слабых тоже отдаёт тебе (жребий): на них
 // модель учится видеть свои ошибки.
@@ -17,13 +18,14 @@ const PHOTO_SELECTOR = `[style*="${PHOTO_HOST}"], img[src*="${PHOTO_HOST}"]`;
 const MODE_KEYS = { KeyF: 'filter', KeyA: 'auto' };
 const MODE_LABELS = { filter: 'Фильтр', auto: 'Автомат' };
 const MODE_SUBTITLES = { // подпись под названием на кнопке
-  filter: '✕ слабой, иначе решаешь ты',
-  auto: 'сам ♥ или ✕',
+  filter: 'только дизлайкает',
+  auto: 'и лайкает, и дизлайкает',
 };
 const MODE_HINTS = { // подсказка при наведении на кнопку
   filter: 'Одно нажатие — одна анкета. Слабую модель пропускает сама, '
     + 'сильную решаешь ты. Изредка отдаёт тебе и слабую — для обучения',
-  auto: 'Одно нажатие — одна анкета. Модель сама ставит лайк или ✕',
+  auto: 'Одно нажатие — одна анкета. Модель лайкает сильные анкеты '
+    + 'и дизлайкает слабые',
 };
 const SWIPE_KEYS = {
   like: { key: 'ArrowRight', keyCode: 39 },
@@ -338,6 +340,15 @@ const createPanel = () => {
     button.addEventListener('click', onClick);
     return button;
   };
+  // Заголовок над кнопками режимов: шторка — не режим, она ниже
+  const modeTitle = document.createElement('div');
+  modeTitle.textContent = 'Режим';
+  Object.assign(modeTitle.style, {
+    font: '13px sans-serif',
+    opacity: '0.7',
+    textAlign: 'center',
+    marginBottom: '-4px',
+  });
   const buttons = Object.entries(MODE_KEYS).map(([code, name]) => makeButton(
     `${MODE_LABELS[name]} · ${code.slice(3)}`,
     MODE_SUBTITLES[name],
@@ -352,7 +363,7 @@ const createPanel = () => {
     toggleCurtain,
   );
   curtainButton.id = CURTAIN_BUTTON_ID;
-  panel.append(previous, label, ...buttons, curtainButton);
+  panel.append(previous, label, modeTitle, ...buttons, curtainButton);
   document.documentElement.append(panel);
   updateCurtainButton();
   return panel;
