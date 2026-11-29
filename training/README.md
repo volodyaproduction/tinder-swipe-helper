@@ -5,7 +5,7 @@
 ```bash
 cd training
 ../.venv/bin/python train.py      # переобучить все версии (или: train.py model-1; --until 1240 — только папки до номера)
-../.venv/bin/python compare.py    # только пересобрать сводную таблицу
+../.venv/bin/python compare.py    # пересобрать отчёты из сохранённых метрик
 ```
 Для обучения нужно хотя бы 5 лайков, осмысленное качество — от ~1–2 тысяч свайпов. После переобучения перезапустить сервер.
 
@@ -19,7 +19,8 @@ cd training
 | `pipeline.py` | LogReg на фото + CatBoost (стекинг) |
 | `evaluation.py` | кросс-валидация и метрики |
 | `versions.py` | реестр версий: новая версия — одна строка |
-| `train.py`, `compare.py` | обучение и сводная таблица |
+| `train.py`, `compare.py` | обучение и обновление отчётов |
+| `metrics_svg.py` | таблица метрик для главного README, сохраняется как `docs/metrics.svg` |
 | `../models/` | по папке на версию: `README.md`, `metrics.json`, `feature_importance.csv`, `history.jsonl`, `model.joblib` (не в git). Сводная таблица — [`models/README.md`](../models/README.md), генерируется, руками не править |
 
 Версии: `baseline-1` — CatBoost на признаках анкеты без фото, `baseline-2` — только фото, `model-1` — оба вместе (рабочая).

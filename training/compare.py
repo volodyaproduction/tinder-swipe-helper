@@ -1,9 +1,13 @@
-"""Сводная таблица всех версий и история переобучений → models/README.md."""
+"""Сводка и история переобучений для models/README.md и главного README."""
 
 import json
 from pathlib import Path
 
-MODELS_DIR = Path(__file__).resolve().parent.parent / 'models'
+from metrics_svg import write_metrics_svg
+
+ROOT = Path(__file__).resolve().parent.parent
+MODELS_DIR = ROOT / 'models'
+METRICS_SVG = ROOT / 'docs' / 'metrics.svg'
 METRICS = ['ROC-AUC', 'PR-AUC', 'Precision@R90', 'PPR@R90',
            'Precision@R80', 'PPR@R80']
 HEADER = """# Модели
@@ -99,7 +103,7 @@ def _history(version: str) -> list[dict]:
 
 
 def write_summary() -> str:
-    """Собирает models/README.md из metrics.json и history.jsonl версий."""
+    """Собирает сводку моделей и SVG для главного README."""
     # 1. Текущие метрики версий: test / train
     infos = [json.loads(p.read_text())
              for p in sorted(MODELS_DIR.glob('*/metrics.json'))]
@@ -121,6 +125,7 @@ def write_summary() -> str:
 
     text = '\n'.join(lines) + '\n'
     (MODELS_DIR / 'README.md').write_text(text)
+    write_metrics_svg(infos=infos, output=METRICS_SVG)
     return text
 
 

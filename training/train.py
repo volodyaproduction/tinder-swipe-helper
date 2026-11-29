@@ -1,7 +1,7 @@
 """Обучение версий на текущих данных: CV-метрики + финальная модель.
 
-Результаты каждой версии → models/<версия>/, сводная таблица →
-models/README.md.
+Результаты каждой версии → models/<версия>/. Сводка попадает в
+models/README.md и docs/metrics.svg.
 """
 
 import argparse
@@ -12,7 +12,6 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-
 from compare import write_summary
 from dataset import load_dataset, make_groups
 from evaluation import N_REPEATS, cross_validate
@@ -123,6 +122,7 @@ def main() -> None:
         'swipes': len(meta), 'likes': int(meta['y'].sum()),
         'groups': int(groups.max() + 1),
         'folders': f'{meta["folder"].iloc[0]}–{meta["folder"].iloc[-1]}',
+        'weighted_like_rate_pct': round(float(np.average(meta['y'], weights=meta['w'])) * 100, 2),
     }
     print(f'Свайпов: {dataset["swipes"]}, лайков: {dataset["likes"]}, '
           f'групп: {dataset["groups"]}, папки {dataset["folders"]}')

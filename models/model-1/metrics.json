@@ -6,7 +6,8 @@
     "swipes": 1921,
     "likes": 72,
     "groups": 1232,
-    "folders": "00001–02003"
+    "folders": "00001–02003",
+    "weighted_like_rate_pct": 3.56
   },
   "features": {
     "n_numeric": 14,
