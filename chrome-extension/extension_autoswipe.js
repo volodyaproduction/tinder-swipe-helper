@@ -212,9 +212,10 @@ const act = async (mode) => {
     render(`${MODE_LABELS[mode]}: ${SCORING}`);
     const result = await scoreOf(userId);
     if (!result) {
-      // Без оценки решаешь ты: шторка не должна мешать
+      // Без оценки (модель не обучена или сервер не запущен — тогда
+      // висит оранжевая полоса) расширение только собирает свайпы
       if (currentCard() === userId) reveal(userId);
-      return showNote(userId, 'нет оценки: сервер недоступен');
+      return showNote(userId, 'нет оценки — решай сам');
     }
     if (currentCard() !== userId) return; // пока считали, свайпнул сам
 
