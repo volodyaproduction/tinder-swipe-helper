@@ -9,20 +9,17 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from features import CAT_FEATURES
+from versions import Version
 
 N_SPLITS = 5
-LOGREG_PARAMS = {'C': 0.05, 'class_weight': 'balanced', 'max_iter': 5000}
-# Выбраны сеткой 3 пресета × 3 варианта весов (21.11.2026, 1427 свайпов):
-# мельче деревья и сильнее l2 против запоминания, лайки весят ×√(пасы/лайки)
-CATBOOST_PARAMS = {
-    'iterations': 150, 'depth': 3, 'learning_rate': 0.05,
-    'l2_leaf_reg': 10, 'auto_class_weights': 'SqrtBalanced',
-}
 
 
 class PhotoModel:
     """LogReg на эмбеддингах фото. Анкета без фото (или трейн без обоих
-    классов) → доля лайков трейна."""
+    классов) → доля лайков трейна. params — параметры LogReg версии."""
+
+    def __init__(self, params: dict) -> None:
+        self.params = params
 
     def fit(self, E: np.ndarray, y: np.ndarray,
             w: np.ndarray) -> 'PhotoModel':
@@ -31,7 +28,7 @@ class PhotoModel:
         self.logreg = None
         if len(np.unique(y[ok])) == 2:
             self.logreg = make_pipeline(
-                StandardScaler(), LogisticRegression(**LOGREG_PARAMS),
+                StandardScaler(), LogisticRegression(**self.params),
             ).fit(E[ok], y[ok], standardscaler__sample_weight=w[ok],
                   logisticregression__sample_weight=w[ok])
         return self
@@ -44,10 +41,10 @@ class PhotoModel:
         return proba
 
 
-def make_catboost(seed: int) -> CatBoostClassifier:
-    """Фиксированные параметры, без подбора на каждом обучении."""
+def make_catboost(params: dict, seed: int) -> CatBoostClassifier:
+    """Параметры версии, без подбора на каждом обучении."""
     return CatBoostClassifier(
-        **CATBOOST_PARAMS, random_seed=seed, verbose=0,
+        **params, random_seed=seed, verbose=0,
         allow_writing_files=False, thread_count=-1)
 
 
@@ -70,34 +67,41 @@ def photo_matrix(meta: pd.DataFrame,
 
 
 def _inner_photo_proba(E: np.ndarray, y: np.ndarray, w: np.ndarray,
-                       groups: np.ndarray, seed: int) -> np.ndarray:
+                       groups: np.ndarray, seed: int,
+                       params: dict) -> np.ndarray:
     """Фото-вероятность для трейна: каждую анкету оценивает LogReg,
     который её не видел (внутренняя CV)."""
     proba = np.zeros(len(y))
     cv = StratifiedGroupKFold(n_splits=N_SPLITS, shuffle=True,
                               random_state=seed)
     for tr, te in cv.split(X=E, y=y, groups=groups):
-        proba[te] = PhotoModel().fit(E[tr], y[tr], w[tr]).predict(E[te])
+        proba[te] = PhotoModel(params).fit(E[tr], y[tr], w[tr]).predict(
+            E[te])
     return proba
 
 
-def fit_model(X: pd.DataFrame | None, E: np.ndarray | None, y: np.ndarray,
-              w: np.ndarray, groups: np.ndarray, seed: int) -> tuple:
-    """Обучение версии: X — признаки анкеты, E — эмбеддинги фото; что-то
-    из них может быть None. w — веса анкет (случайно показанная слабая
-    анкета весит за всех, которых модель пропустила). Возвращает
-    (фото-модель, CatBoost), где отсутствующая часть — None."""
+def fit_model(version: Version, X: pd.DataFrame | None,
+              E: np.ndarray | None, y: np.ndarray, w: np.ndarray,
+              groups: np.ndarray, seed: int) -> tuple[tuple, np.ndarray]:
+    """Обучение версии с её параметрами: X — признаки анкеты, E — эмбеддинги
+    фото; что-то из них может быть None. w — веса анкет (случайно показанная
+    слабая анкета весит за всех, которых модель пропустила). Возвращает
+    ((фото-модель, CatBoost), вероятности на трейне), где отсутствующая
+    часть — None. Вероятности на трейне — на тех же входах, на которых
+    модель училась: в стекинге с фото-вероятностью из внутренней CV."""
     # 1. Фото-модель на всём переданном трейне (для предсказаний на новых)
-    photo = PhotoModel().fit(E, y, w) if E is not None else None
+    photo = (PhotoModel(version.logreg).fit(E, y, w) if E is not None
+             else None)
     if X is None:
-        return photo, None
+        return (photo, None), photo.predict(E)
 
     # 2. CatBoost учится на честной фото-вероятности из внутренней CV
     if E is not None:
-        X = X.assign(photo_proba=_inner_photo_proba(E, y, w, groups, seed))
-    catboost = make_catboost(seed).fit(
+        X = X.assign(photo_proba=_inner_photo_proba(
+            E, y, w, groups, seed, params=version.logreg))
+    catboost = make_catboost(version.catboost, seed).fit(
         X=X, y=y, sample_weight=w, cat_features=CAT_FEATURES)
-    return photo, catboost
+    return (photo, catboost), catboost.predict_proba(X)[:, 1]
 
 
 def predict_model(models: tuple, X: pd.DataFrame | None,

@@ -52,12 +52,25 @@ def embed_images(encoder: tuple, images: list[Image.Image]) -> np.ndarray:
     return out.float().cpu().numpy()
 
 
-def embed_profile(encoder: tuple, photos: list[Path | None]) -> np.ndarray:
-    """Эмбеддинги фото анкеты по позициям; нескачанное фото — строка NaN."""
-    present = [p for p in photos if p is not None]
-    embs = embed_images(encoder, [read_image(p) for p in present])
+def embed_profile(encoder: tuple,
+                  photos: list[Path | None]) -> np.ndarray | None:
+    """Эмбеддинги фото анкеты по позициям; нескачанное или битое фото —
+    строка NaN. Ни одного читаемого фото → None."""
+    # 1. Читаем фото; битые пропускаем, как сервер
+    present = {}
+    for i, path in enumerate(photos):
+        try:
+            if path is not None:
+                present[i] = read_image(path)
+        except (OSError, ValueError):
+            continue
+    if not present:
+        return None
+
+    # 2. Эмбеддинги на свои позиции
+    embs = embed_images(encoder, list(present.values()))
     out = np.full((len(photos), embs.shape[1]), np.nan, dtype=np.float32)
-    out[[i for i, p in enumerate(photos) if p is not None]] = embs
+    out[list(present)] = embs
     return out
 
 
@@ -88,7 +101,9 @@ def update_cache(meta: pd.DataFrame) -> dict[str, np.ndarray]:
     if todo:
         encoder = load_encoder()
         for key, photos in tqdm(todo, desc='Эмбеддинги фото'):
-            cache[key] = embed_profile(encoder, photos)
+            embs = embed_profile(encoder, photos)
+            if embs is not None:
+                cache[key] = embs
 
     # 3. Атомарно сохраняем весь кэш (срез --until не выкидывает свежие
     # анкеты)

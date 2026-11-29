@@ -6,6 +6,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import StratifiedGroupKFold
 
 from pipeline import N_SPLITS, fit_model, predict_model
+from versions import Version
 
 N_REPEATS = 5
 REPORT_RECALLS = (0.9, 0.8)  # уровни recall для метрик Precision/PPR
@@ -54,9 +55,9 @@ def metrics(y: np.ndarray, proba: np.ndarray,
     return scores
 
 
-def cv_predict(X: pd.DataFrame | None, E: np.ndarray | None, y: np.ndarray,
-               w: np.ndarray, groups: np.ndarray,
-               seed: int) -> tuple[np.ndarray, list]:
+def cv_predict(version: Version, X: pd.DataFrame | None,
+               E: np.ndarray | None, y: np.ndarray, w: np.ndarray,
+               groups: np.ndarray, seed: int) -> tuple[np.ndarray, list]:
     """Внешняя CV. Возвращает предсказания на всех анкетах (каждую оценивает
     модель, которая её не видела) и метрики каждой модели на её трейне."""
     oof, train_scores = np.zeros(len(y)), []
@@ -68,11 +69,11 @@ def cv_predict(X: pd.DataFrame | None, E: np.ndarray | None, y: np.ndarray,
         E_tr, E_te = (None, None) if E is None else (E[tr], E[te])
 
         # 2. Обучение, предсказания на тесте и метрики на трейне
-        models = fit_model(X=X_tr, E=E_tr, y=y[tr], w=w[tr],
-                           groups=groups[tr], seed=seed)
+        models, train_proba = fit_model(version=version, X=X_tr, E=E_tr,
+                                        y=y[tr], w=w[tr], groups=groups[tr],
+                                        seed=seed)
         oof[te] = predict_model(models, X=X_te, E=E_te)
-        train_scores.append(metrics(
-            y[tr], predict_model(models, X=X_tr, E=E_tr), w[tr]))
+        train_scores.append(metrics(y[tr], train_proba, w[tr]))
     return oof, train_scores
 
 
@@ -83,8 +84,8 @@ def _summary(scores: list[dict]) -> dict:
             for col in df.columns}
 
 
-def cross_validate(X: pd.DataFrame | None, E: np.ndarray | None,
-                   y: np.ndarray, w: np.ndarray,
+def cross_validate(version: Version, X: pd.DataFrame | None,
+                   E: np.ndarray | None, y: np.ndarray, w: np.ndarray,
                    groups: np.ndarray) -> tuple[dict, dict]:
     """N_REPEATS повторов CV. Возвращает метрики и пороги R90, R80.
 
@@ -96,8 +97,8 @@ def cross_validate(X: pd.DataFrame | None, E: np.ndarray | None,
     test, train = [], []
     thresholds = {recall_tag(r): [] for r in REPORT_RECALLS}
     for seed in range(N_REPEATS):
-        oof, fold_train = cv_predict(X=X, E=E, y=y, w=w, groups=groups,
-                                     seed=seed)
+        oof, fold_train = cv_predict(version=version, X=X, E=E, y=y, w=w,
+                                     groups=groups, seed=seed)
         test.append(metrics(y, oof, w))
         train += fold_train
         for recall in REPORT_RECALLS:

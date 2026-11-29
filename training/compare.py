@@ -3,11 +3,16 @@
 import json
 from pathlib import Path
 
+from importance_svg import write_importance_svg
 from metrics_svg import write_metrics_svg
+from versions import WORKING
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS_DIR = ROOT / 'models'
 METRICS_SVG = ROOT / 'docs' / 'metrics.svg'
+# Важность признаков рабочей модели → график в главном README
+IMPORTANCE_CSV = MODELS_DIR / WORKING / 'feature_importance.csv'
+IMPORTANCE_SVG = ROOT / 'docs' / 'feature-importance.svg'
 METRICS = ['ROC-AUC', 'PR-AUC', 'Precision@R90', 'PPR@R90',
            'Precision@R80', 'PPR@R80']
 HEADER = """# Модели
@@ -22,9 +27,8 @@ R90 (R80) — порог, при котором показываются 90 % (8
 кнопок модели — R90. Порог подбирается в каждом повторе CV, поэтому на \
 новых свайпах фактический recall поплывёт на пару п.п.
 
-Оговорки: параметры CatBoost выбраны на тех же данных, так что test слегка \
-оптимистичен; train у версий с фото немного завышен (фото-вероятность на \
-трейне считается моделью, которая эти анкеты видела).
+Оговорка: параметры CatBoost выбраны на тех же данных, так что test слегка \
+оптимистичен.
 """
 HISTORY_NOTE = """Каждый запуск `training/train.py` добавляет строку: видно, \
 как меняются метрики версии по мере накопления свайпов и смены параметров. \
@@ -86,8 +90,11 @@ def _params(info: dict, snapshot: dict) -> str:
     p = snapshot.get('params', {}).get('catboost')
     if not p:
         return '300 дер., глуб. 4, Balanced'
-    return (f'{p["iterations"]} дер., глуб. {p["depth"]}, '
-            f'{p["auto_class_weights"]}')
+    # Незаданное — дефолты CatBoost
+    weights = p.get('auto_class_weights') or (
+        'свои веса' if 'class_weights' in p else 'без весов')
+    return (f'{p.get("iterations", 1000)} дер., глуб. {p.get("depth", 6)}, '
+            f'{weights}')
 
 
 def _history(version: str) -> list[dict]:
@@ -126,6 +133,11 @@ def write_summary() -> str:
     text = '\n'.join(lines) + '\n'
     (MODELS_DIR / 'README.md').write_text(text)
     write_metrics_svg(infos=infos, output=METRICS_SVG)
+    # У рабочей версии без CatBoost важности нет: старый график не оставляем
+    if IMPORTANCE_CSV.exists():
+        write_importance_svg(source=IMPORTANCE_CSV, output=IMPORTANCE_SVG)
+    else:
+        IMPORTANCE_SVG.unlink(missing_ok=True)
     return text
 
 

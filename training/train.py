@@ -17,13 +17,7 @@ from dataset import load_dataset, make_groups
 from evaluation import N_REPEATS, cross_validate
 from features import CAT_FEATURES
 from photo_encoder import ENCODER, REVISION, update_cache
-from pipeline import (
-    CATBOOST_PARAMS,
-    LOGREG_PARAMS,
-    N_SPLITS,
-    fit_model,
-    photo_matrix,
-)
+from pipeline import N_SPLITS, fit_model, photo_matrix
 from versions import VERSIONS, Version
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / 'models'
@@ -40,10 +34,12 @@ def train_version(version: Version, X: pd.DataFrame, meta: pd.DataFrame,
     E = photo_matrix(meta, embeddings) if version.photo else None
 
     # 2. Метрики и пороги
-    cv, thresholds = cross_validate(X=X, E=E, y=y, w=w, groups=groups)
+    cv, thresholds = cross_validate(version=version, X=X, E=E, y=y, w=w,
+                                    groups=groups)
 
     # 3. Финальная модель на всех данных
-    models = fit_model(X=X, E=E, y=y, w=w, groups=groups, seed=SEED)
+    models, _ = fit_model(version=version, X=X, E=E, y=y, w=w, groups=groups,
+                          seed=SEED)
     return models, cv, thresholds
 
 
@@ -109,15 +105,20 @@ def main() -> None:
                              'включительно, например 1240')
     args = parser.parse_args()
 
-    # 1. Данные: без лайков в каждом фолде CV не построить
+    # 1. Данные
     X, meta = load_dataset(until=args.until)
-    if meta.empty or meta['y'].sum() < N_SPLITS:
-        raise SystemExit(f'Мало данных: нужно хотя бы {N_SPLITS} лайков')
+    if meta.empty:
+        raise SystemExit('Нет свайпов для обучения')
 
     # 2. Эмбеддинги фото (досчитываются новые) нужны и v1: по ним
-    # склеиваются группы CV
+    # склеиваются группы CV. Лайки нужны хотя бы у N_SPLITS людей, иначе
+    # в каком-то фолде трейн без лайков
     embeddings = update_cache(meta)
     groups = make_groups(meta, embeddings)
+    liked = meta['y'].groupby(groups).max().sum()
+    if liked < N_SPLITS:
+        raise SystemExit(f'Мало данных: лайки нужны хотя бы у {N_SPLITS} '
+                         f'разных людей, сейчас у {liked}')
     dataset = {
         'swipes': len(meta), 'likes': int(meta['y'].sum()),
         'groups': int(groups.max() + 1),
@@ -128,7 +129,8 @@ def main() -> None:
           f'групп: {dataset["groups"]}, папки {dataset["folders"]}')
 
     # 3. Каждая версия на одних и тех же данных и разбиениях
-    photo_dim = next(iter(embeddings.values())).shape[1]
+    photo_dim = (next(iter(embeddings.values())).shape[1] if embeddings
+                 else 0)
     for name in args.versions:
         version = VERSIONS[name]
         print(f'Обучаю {name}: {version.description}')
@@ -142,7 +144,7 @@ def main() -> None:
             'cv': cv, 'thresholds': thresholds,
             'params': {
                 'cv': f'{N_SPLITS} фолдов × {N_REPEATS} повторов',
-                'catboost': CATBOOST_PARAMS, 'logreg': LOGREG_PARAMS,
+                'catboost': version.catboost, 'logreg': version.logreg,
                 'encoder': f'{ENCODER}@{REVISION}',
             },
         })

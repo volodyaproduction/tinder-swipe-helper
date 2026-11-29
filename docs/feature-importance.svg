@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="750"
+     viewBox="0 0 900 750" role="img" aria-labelledby="title desc"
+     font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="title">Важность признаков CatBoost</title>
+  <desc id="desc">Численные признаки показаны синим, категориальные — оранжевым. Оценка по фото: 53,85 %. Количество фото: 13,26 %. Длина описания: 8,90 %. Возраст: 3,27 %. Число характеристик анкеты: 3,12 %. Рост: 1,90 %. Домашние животные: 1,82 %. Стиль общения: 1,80 %. Указано место учёбы: 1,61 %. Курение: 1,41 %. Расстояние: 1,07 %. Число ответов на вопросы: 1,01 %. Знает армянский: 0,95 %. Анкета из вкладки Explore: 0,85 %. Соцсети: 0,79 %. Остальные: 4,38 %.</desc>
+  <style>
+    svg {
+      --ink: #24292F;
+      --muted: #57606A;
+      --grid: #D8DEE4;
+      --numeric: #287DA3;
+      --category: #AC641D;
+      --other: #798392;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --ink: #E6EDF3;
+        --muted: #B4C0CD;
+        --grid: #343D48;
+        --numeric: #68B6D3;
+        --category: #E6A15F;
+        --other: #9BA6B5;
+      }
+    }
+    text { fill: var(--ink); font-size: 15px; }
+    .strong { font-weight: 700; }
+    .caption { fill: var(--muted); font-size: 12px; }
+    .tick { fill: var(--muted); font-size: 13px; }
+    .value { font-size: 14px; font-variant-numeric: tabular-nums; }
+    .grid { stroke: var(--grid); }
+    .numeric { fill: var(--numeric); }
+    .category { fill: var(--category); }
+    .other { fill: var(--other); }
+  </style>
+  <path class="grid" d="M306.0 44V696"/>
+  <text x="306.0" y="30" text-anchor="middle" class="tick">0 %</text>
+  <path class="grid" d="M389.3 44V696"/>
+  <text x="389.3" y="30" text-anchor="middle" class="tick">10 %</text>
+  <path class="grid" d="M472.7 44V696"/>
+  <text x="472.7" y="30" text-anchor="middle" class="tick">20 %</text>
+  <path class="grid" d="M556.0 44V696"/>
+  <text x="556.0" y="30" text-anchor="middle" class="tick">30 %</text>
+  <path class="grid" d="M639.3 44V696"/>
+  <text x="639.3" y="30" text-anchor="middle" class="tick">40 %</text>
+  <path class="grid" d="M722.7 44V696"/>
+  <text x="722.7" y="30" text-anchor="middle" class="tick">50 %</text>
+  <path class="grid" d="M806.0 44V696"/>
+  <text x="806.0" y="30" text-anchor="middle" class="tick">60 %</text>
+  <text x="290" y="69" text-anchor="end" class="strong">Оценка по фото</text>
+  <rect class="numeric" x="306" y="53" width="448.8" height="22" rx="2"/>
+  <text x="762.8" y="69" class="value">53,85 %</text>
+  <text x="290" y="109" text-anchor="end">Количество фото</text>
+  <rect class="numeric" x="306" y="93" width="110.5" height="22" rx="2"/>
+  <text x="424.5" y="109" class="value">13,26 %</text>
+  <text x="290" y="149" text-anchor="end">Длина описания</text>
+  <rect class="numeric" x="306" y="133" width="74.2" height="22" rx="2"/>
+  <text x="388.2" y="149" class="value">8,90 %</text>
+  <text x="290" y="189" text-anchor="end">Возраст</text>
+  <rect class="numeric" x="306" y="173" width="27.2" height="22" rx="2"/>
+  <text x="341.2" y="189" class="value">3,27 %</text>
+  <text x="290" y="229" text-anchor="end">Число характеристик анкеты</text>
+  <rect class="numeric" x="306" y="213" width="26.0" height="22" rx="2"/>
+  <text x="340.0" y="229" class="value">3,12 %</text>
+  <text x="290" y="269" text-anchor="end">Рост</text>
+  <rect class="numeric" x="306" y="253" width="15.8" height="22" rx="2"/>
+  <text x="329.8" y="269" class="value">1,90 %</text>
+  <text x="290" y="301" text-anchor="end">Домашние животные</text>
+  <rect class="category" x="306" y="293" width="15.2" height="22" rx="2"/>
+  <text x="329.2" y="309" class="value">1,82 %</text>
+  <text x="290" y="317" text-anchor="end" class="caption">кошка / собака / нет, но люблю / …</text>
+  <text x="290" y="341" text-anchor="end">Стиль общения</text>
+  <rect class="category" x="306" y="333" width="15.0" height="22" rx="2"/>
+  <text x="329.0" y="349" class="value">1,80 %</text>
+  <text x="290" y="357" text-anchor="end" class="caption">лучше вживую / много пишу / звоню / …</text>
+  <text x="290" y="381" text-anchor="end">Указано место учёбы</text>
+  <rect class="numeric" x="306" y="373" width="13.4" height="22" rx="2"/>
+  <text x="327.4" y="389" class="value">1,61 %</text>
+  <text x="290" y="397" text-anchor="end" class="caption">да / нет</text>
+  <text x="290" y="421" text-anchor="end">Курение</text>
+  <rect class="category" x="306" y="413" width="11.8" height="22" rx="2"/>
+  <text x="325.8" y="429" class="value">1,41 %</text>
+  <text x="290" y="437" text-anchor="end" class="caption">не курю / курю / курю в компании / …</text>
+  <text x="290" y="469" text-anchor="end">Расстояние</text>
+  <rect class="numeric" x="306" y="453" width="8.9" height="22" rx="2"/>
+  <text x="322.9" y="469" class="value">1,07 %</text>
+  <text x="290" y="509" text-anchor="end">Число ответов на вопросы</text>
+  <rect class="numeric" x="306" y="493" width="8.4" height="22" rx="2"/>
+  <text x="322.4" y="509" class="value">1,01 %</text>
+  <text x="290" y="541" text-anchor="end">Знает армянский</text>
+  <rect class="numeric" x="306" y="533" width="7.9" height="22" rx="2"/>
+  <text x="321.9" y="549" class="value">0,95 %</text>
+  <text x="290" y="557" text-anchor="end" class="caption">да / нет</text>
+  <text x="290" y="581" text-anchor="end">Анкета из вкладки Explore</text>
+  <rect class="numeric" x="306" y="573" width="7.1" height="22" rx="2"/>
+  <text x="321.1" y="589" class="value">0,85 %</text>
+  <text x="290" y="597" text-anchor="end" class="caption">да / нет</text>
+  <text x="290" y="621" text-anchor="end">Соцсети</text>
+  <rect class="category" x="306" y="613" width="6.6" height="22" rx="2"/>
+  <text x="320.6" y="629" class="value">0,79 %</text>
+  <text x="290" y="637" text-anchor="end" class="caption">активно / листаю / инфлюенсер / …</text>
+  <text x="290" y="673" text-anchor="end">Остальные</text>
+  <rect class="other" x="306" y="665" width="36.5" height="22" rx="2"/>
+  <text x="350.5" y="681" class="value">4,38 %</text>
+  <text x="290" y="689" text-anchor="end" class="caption">признаков: 11</text>
+  <rect class="numeric" x="306" y="715" width="14" height="14" rx="2"/>
+  <text x="328" y="726" class="tick">Численные (в том числе да / нет)</text>
+  <rect class="category" x="576" y="715" width="14" height="14" rx="2"/>
+  <text x="598" y="726" class="tick">Категориальные</text>
+</svg>

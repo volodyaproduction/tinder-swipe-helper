@@ -1,13 +1,13 @@
 {
   "version": "baseline-1",
   "description": "CatBoost на признаках анкеты без фото (из фото только их количество)",
-  "date": "2026-11-28T02:58:32",
+  "date": "2026-11-29T22:07:46",
   "dataset": {
-    "swipes": 1921,
-    "likes": 72,
-    "groups": 1232,
-    "folders": "00001–02003",
-    "weighted_like_rate_pct": 3.56
+    "swipes": 1978,
+    "likes": 76,
+    "groups": 1251,
+    "folders": "00001–02195",
+    "weighted_like_rate_pct": 3.52
   },
   "features": {
     "n_numeric": 14,
@@ -47,60 +47,60 @@
   "cv": {
     "test": {
       "ROC-AUC": {
-        "mean": 81.15,
-        "std": 1.12
+        "mean": 79.79,
+        "std": 0.83
       },
       "PR-AUC": {
-        "mean": 15.64,
-        "std": 1.41
+        "mean": 12.69,
+        "std": 0.8
       },
       "Precision@R90": {
-        "mean": 6.5,
-        "std": 0.41
+        "mean": 6.1,
+        "std": 0.66
       },
       "PPR@R90": {
-        "mean": 49.64,
-        "std": 3.11
+        "mean": 52.92,
+        "std": 5.47
       },
       "Precision@R80": {
-        "mean": 8.16,
-        "std": 0.84
+        "mean": 8.0,
+        "std": 1.01
       },
       "PPR@R80": {
-        "mean": 35.46,
-        "std": 3.35
+        "mean": 35.78,
+        "std": 4.34
       }
     },
     "train": {
       "ROC-AUC": {
-        "mean": 92.93,
-        "std": 0.98
+        "mean": 92.37,
+        "std": 1.06
       },
       "PR-AUC": {
-        "mean": 48.24,
-        "std": 4.09
+        "mean": 45.43,
+        "std": 5.18
       },
       "Precision@R90": {
-        "mean": 12.37,
-        "std": 2.48
+        "mean": 12.18,
+        "std": 2.13
       },
       "PPR@R90": {
-        "mean": 27.25,
-        "std": 4.95
+        "mean": 26.73,
+        "std": 4.02
       },
       "Precision@R80": {
-        "mean": 21.99,
-        "std": 4.82
+        "mean": 19.37,
+        "std": 4.74
       },
       "PPR@R80": {
-        "mean": 13.68,
-        "std": 2.76
+        "mean": 15.31,
+        "std": 3.22
       }
     }
   },
   "thresholds": {
-    "R90": 0.08419509801809943,
-    "R80": 0.1224934934397908
+    "R90": 0.07880478780210676,
+    "R80": 0.1242034747593801
   },
   "params": {
     "cv": "5 фолдов × 5 повторов",
@@ -112,7 +112,7 @@
       "auto_class_weights": "SqrtBalanced"
     },
     "logreg": {
-      "C": 0.05,
+      "C": 0.001,
       "class_weight": "balanced",
       "max_iter": 5000
     },

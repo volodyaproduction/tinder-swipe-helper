@@ -33,11 +33,12 @@ from photo_encoder import (  # noqa: E402
     read_image,
 )
 from pipeline import predict_model  # noqa: E402
+from versions import WORKING  # noqa: E402
 
 # 1. Настройки. Переменные окружения — из server/.env; заданные при
 #    запуске важнее
 load_dotenv(dotenv_path=Path(__file__).resolve().parent / ".env")
-MODEL_VERSION = "model-1"
+MODEL_VERSION = WORKING  # рабочая версия задаётся в training/versions.py
 # Рабочий порог: R90 — показываются 90 % лайков, R80 — 80 %
 RECALL = os.environ.get("TINDER_RECALL", "R90")
 PHOTOS_TIMEOUT = 20  # общий предел на скачивание фото анкеты, с

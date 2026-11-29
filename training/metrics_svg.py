@@ -3,11 +3,8 @@
 from html import escape
 from pathlib import Path
 
-MODELS = (
-    ('baseline-1', 'Только анкета', 'CatBoost'),
-    ('baseline-2', 'Только фото', 'SigLIP 2 + LogReg'),
-    ('model-1', 'Фото + анкета', ''),
-)
+from versions import VERSIONS, WORKING
+
 COLUMNS = (
     ('ROC-AUC', 333), ('PR-AUC', 490), ('Precision@R90', 647), ('PPR@R90', 804),
 )
@@ -68,11 +65,12 @@ def write_metrics_svg(infos: list[dict], output: Path) -> None:
     """Выводит метрики и состав датасета с поправкой для базового ориентира."""
     # 1. Выборка рабочей модели задаёт базовый ориентир.
     by_version = {info['version']: info for info in infos}
-    models = [(key, name, method, by_version[key])
-              for key, name, method in MODELS if key in by_version]
+    models = [(key, v.title, v.method, by_version[key])
+              for key, v in VERSIONS.items() if key in by_version]
     if not models:
         return
-    dataset = models[-1][3]['dataset']
+    working = next((m for m in models if m[0] == WORKING), models[-1])
+    dataset = working[3]['dataset']
     snapshots = {(info['dataset']['folders'], info['dataset']['swipes'],
                   info['dataset']['likes']) for _, _, _, info in models}
     mixed = len(snapshots) > 1
@@ -104,8 +102,8 @@ def write_metrics_svg(infos: list[dict], output: Path) -> None:
     baseline_label = 'Без модели'
     lines.append(f'    <text x="38" y="{105 if mixed else 113}">{baseline_label}</text>')
     if mixed:
-        baseline_caption = f'Выборка «{models[-1][1]}»'
-        lines.append(f'    <text x="38" y="122" class="caption">{baseline_caption}</text>')
+        baseline_caption = f'Выборка «{working[1]}»'
+        lines.append(f'    <text x="38" y="122" class="caption">{escape(baseline_caption)}</text>')
         baseline_label += f' · {baseline_caption}'
     lines.extend(
         f'    <text x="{x}" y="113" text-anchor="middle" class="metric">{value}</text>'
@@ -120,9 +118,9 @@ def write_metrics_svg(infos: list[dict], output: Path) -> None:
         if mixed:
             d = info['dataset']
             method = f'Свайпов {_count(d["swipes"])} · лайков {_count(d["likes"])}'
-        if key == 'model-1':
+        if key == WORKING:
             lines.append(f'    <rect class="main-row" x="18" y="{y}" width="864" height="64"/>')
-        lines.append(f'    <text x="38" y="{y + (27 if method else 37)}" class="strong">{name}</text>')
+        lines.append(f'    <text x="38" y="{y + (27 if method else 37)}" class="strong">{escape(name)}</text>')
         if method:
             lines.append(f'    <text x="38" y="{y + 48}" class="caption">{escape(method)}</text>')
         description.append(f'{name}.')
