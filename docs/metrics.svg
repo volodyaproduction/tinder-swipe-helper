@@ -2,7 +2,7 @@
      viewBox="0 0 900 378" role="img" aria-labelledby="title desc"
      font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
   <title id="title">Метрики моделей</title>
-  <desc id="desc">Свайпов 1 978 · лайков 76 (3,84 %) Без модели. ROC-AUC 50.00, PR-AUC 3.52, Precision@R90 3.52, PPR@R90 90.00. Только анкета. ROC-AUC. Test 79.79 ± 0.83, train 92.37 ± 1.06. PR-AUC. Test 12.69 ± 0.80, train 45.43 ± 5.18. Precision@R90. Test 6.10 ± 0.66, train 12.18 ± 2.13. PPR@R90. Test 52.92 ± 5.47, train 26.73 ± 4.02. Только фото. ROC-AUC. Test 89.57 ± 0.58, train 97.41 ± 0.24. PR-AUC. Test 19.70 ± 1.08, train 50.03 ± 3.11. Precision@R90. Test 12.42 ± 1.08, train 38.32 ± 2.60. PPR@R90. Test 25.89 ± 2.07, train 8.32 ± 0.60. Фото + анкета. ROC-AUC. Test 89.43 ± 0.44, train 95.87 ± 0.55. PR-AUC. Test 21.70 ± 2.40, train 55.88 ± 5.00. Precision@R90. Test 13.30 ± 0.57, train 21.28 ± 2.70. PPR@R90. Test 24.08 ± 1.04, train 15.14 ± 1.83.</desc>
+  <desc id="desc">Свайпов 1 978 · лайков 76 (3,84 %) Без модели. ROC-AUC 50.00, PR-AUC 3.52, Precision@R90 3.52, PPR@R90 90.00. Только анкета. ROC-AUC. Test 79.81 ± 0.65, train 95.04 ± 0.80. PR-AUC. Test 13.08 ± 0.61, train 60.67 ± 4.27. Precision@R90. Test 6.04 ± 0.34, train 21.21 ± 4.47. PPR@R90. Test 53.10 ± 3.22, train 15.62 ± 3.39. Только фото. ROC-AUC. Test 89.57 ± 0.58, train 97.41 ± 0.24. PR-AUC. Test 19.70 ± 1.08, train 50.03 ± 3.11. Precision@R90. Test 12.42 ± 1.08, train 38.32 ± 2.60. PPR@R90. Test 25.89 ± 2.07, train 8.32 ± 0.60. Фото + анкета. ROC-AUC. Test 89.40 ± 0.47, train 97.26 ± 0.44. PR-AUC. Test 23.72 ± 2.65, train 66.66 ± 3.79. Precision@R90. Test 12.53 ± 0.42, train 28.02 ± 6.08. PPR@R90. Test 25.53 ± 0.88, train 11.80 ± 2.34.</desc>
   <style>
     svg {
       --ink: #24292F;
@@ -65,14 +65,14 @@
     <g class="aside">
     <text x="38" y="159" class="strong">Только анкета</text>
     <text x="38" y="180" class="caption">profile-only · CatBoost</text>
-    <text x="333" y="159" text-anchor="middle" class="metric test">79.79 ± 0.83</text>
-    <text x="333" y="180" text-anchor="middle" class="metric train">92.37 ± 1.06</text>
-    <text x="490" y="159" text-anchor="middle" class="metric test">12.69 ± 0.80</text>
-    <text x="490" y="180" text-anchor="middle" class="metric train">45.43 ± 5.18</text>
-    <text x="647" y="159" text-anchor="middle" class="metric test">6.10 ± 0.66</text>
-    <text x="647" y="180" text-anchor="middle" class="metric train">12.18 ± 2.13</text>
-    <text x="804" y="159" text-anchor="middle" class="metric test">52.92 ± 5.47</text>
-    <text x="804" y="180" text-anchor="middle" class="metric train">26.73 ± 4.02</text>
+    <text x="333" y="159" text-anchor="middle" class="metric test">79.81 ± 0.65</text>
+    <text x="333" y="180" text-anchor="middle" class="metric train">95.04 ± 0.80</text>
+    <text x="490" y="159" text-anchor="middle" class="metric test">13.08 ± 0.61</text>
+    <text x="490" y="180" text-anchor="middle" class="metric train">60.67 ± 4.27</text>
+    <text x="647" y="159" text-anchor="middle" class="metric test">6.04 ± 0.34</text>
+    <text x="647" y="180" text-anchor="middle" class="metric train">21.21 ± 4.47</text>
+    <text x="804" y="159" text-anchor="middle" class="metric test">53.10 ± 3.22</text>
+    <text x="804" y="180" text-anchor="middle" class="metric train">15.62 ± 3.39</text>
     </g>
     <g class="aside">
     <text x="38" y="223" class="strong">Только фото</text>
@@ -90,14 +90,14 @@
     <g>
     <text x="38" y="287" class="strong">Фото + анкета</text>
     <text x="38" y="308" class="caption">model-1 · photos+profile</text>
-    <text x="333" y="287" text-anchor="middle" class="metric test">89.43 ± 0.44</text>
-    <text x="333" y="308" text-anchor="middle" class="metric train">95.87 ± 0.55</text>
-    <text x="490" y="287" text-anchor="middle" class="metric test">21.70 ± 2.40</text>
-    <text x="490" y="308" text-anchor="middle" class="metric train">55.88 ± 5.00</text>
-    <text x="647" y="287" text-anchor="middle" class="metric test">13.30 ± 0.57</text>
-    <text x="647" y="308" text-anchor="middle" class="metric train">21.28 ± 2.70</text>
-    <text x="804" y="287" text-anchor="middle" class="metric test">24.08 ± 1.04</text>
-    <text x="804" y="308" text-anchor="middle" class="metric train">15.14 ± 1.83</text>
+    <text x="333" y="287" text-anchor="middle" class="metric test">89.40 ± 0.47</text>
+    <text x="333" y="308" text-anchor="middle" class="metric train">97.26 ± 0.44</text>
+    <text x="490" y="287" text-anchor="middle" class="metric test">23.72 ± 2.65</text>
+    <text x="490" y="308" text-anchor="middle" class="metric train">66.66 ± 3.79</text>
+    <text x="647" y="287" text-anchor="middle" class="metric test">12.53 ± 0.42</text>
+    <text x="647" y="308" text-anchor="middle" class="metric train">28.02 ± 6.08</text>
+    <text x="804" y="287" text-anchor="middle" class="metric test">25.53 ± 0.88</text>
+    <text x="804" y="308" text-anchor="middle" class="metric train">11.80 ± 2.34</text>
     </g>
     <path class="border" d="M18 84H882 M18 132H882 M18 196H882 M18 260H882"/>
   </g>

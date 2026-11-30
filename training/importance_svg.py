@@ -5,11 +5,14 @@ import math
 from html import escape
 from pathlib import Path
 
-from features import CAT_FEATURES
+from features import CAT_FEATURES, TEXT_FEATURES
 
 TOP = 15  # отдельные столбцы; остальные признаки — одной строкой
+HITS = 0.5  # выше пунктира — признак сильнее шума в большинстве прогонов
+CAPTION_LINE = 3  # значений набора в первой строке подписи
 YES_NO = 'да / нет'
-# Признак → подпись и примеры ответов (у категориальных и да / нет)
+# Признак → подпись и примеры ответов (у категориальных и да / нет). У
+# наборов примеры — самые частые значения из metrics.json
 LABELS = {
     'photo_proba': ('Оценка по фото', ''),
     'n_photos': ('Количество фото', ''),
@@ -18,14 +21,10 @@ LABELS = {
     'n_prompts': ('Число ответов на вопросы', ''),
     'has_job': ('Указана работа', YES_NO),
     'has_school': ('Указано место учёбы', YES_NO),
-    'explore': ('Анкета из вкладки Explore', YES_NO),
     'verified': ('Фото подтверждено селфи', YES_NO),
     'height': ('Рост', ''),
     'distance_mi': ('Расстояние', ''),
     'age': ('Возраст', ''),
-    'lang_ru': ('Знает русский', YES_NO),
-    'lang_en': ('Знает английский', YES_NO),
-    'lang_hy': ('Знает армянский', YES_NO),
     'intent': ('Цель знакомства',
                'долгие отношения / пока не знаю / друзья / …'),
     'smoking': ('Курение', 'не курю / курю / курю в компании / …'),
@@ -40,6 +39,9 @@ LABELS = {
     'drinking': ('Алкоголь', 'по праздникам / в компании / не пью / …'),
     'family_plans': ('Планы на детей', 'пока не знаю / хочу / не хочу / …'),
     'social_media': ('Соцсети', 'активно / листаю / инфлюенсер / …'),
+    'languages': ('Языки', ''),
+    'interests': ('Интересы', ''),
+    'orientation': ('Ориентация', ''),
 }
 # Геометрия: подписи справа до LABEL_X, столбцы от PLOT_X
 WIDTH, LABEL_X, PLOT_X, PLOT_WIDTH = 900, 290, 306, 500
@@ -69,6 +71,7 @@ STYLE = """  <style>
     .tick { fill: var(--muted); font-size: 13px; }
     .value { font-size: 14px; font-variant-numeric: tabular-nums; }
     .grid { stroke: var(--grid); }
+    .noise { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
     .numeric { fill: var(--numeric); }
     .category { fill: var(--category); }
     .other { fill: var(--other); }
@@ -80,24 +83,51 @@ def _percent(value: float) -> str:
 
 
 def _kind(feature: str) -> str:
-    return 'category' if feature in CAT_FEATURES else 'numeric'
+    return ('category' if feature in CAT_FEATURES + TEXT_FEATURES
+            else 'numeric')
 
 
-def write_importance_svg(source: Path, output: Path) -> None:
+def _examples(name: str, top_values: dict[str, list[str]]) -> list[str]:
+    """Строки примеров под подписью: у наборов — частые значения в две
+    строки, у остальных — из LABELS."""
+    values = top_values.get(name)
+    if not values:
+        examples = LABELS.get(name, (name, ''))[1]
+        return [examples] if examples else []
+    head, tail = values[:CAPTION_LINE], values[CAPTION_LINE:]
+    if not tail:
+        return [', '.join(head) + ', …']
+    return [', '.join(head) + ',', ', '.join(tail) + ', …']
+
+
+def write_importance_svg(source: Path, output: Path,
+                         hits: dict[str, float] | None = None,
+                         top_values: dict[str, list[str]] | None = None
+                         ) -> None:
     """Топ-15 признаков CatBoost по важности, хвост — строкой «Остальные».
 
+    hits — доля прогонов, где признак сильнее шума (importance_noise.py).
+    Признаки сильнее шума идут первыми, под ними пунктир; внутри групп —
+    по важности. top_values — частые значения наборов для подписей.
+
     Цвет — тип признака: численные (в том числе да / нет) синие,
-    категориальные оранжевые."""
-    # 1. Важности по убыванию: топ отдельными столбцами, хвост суммой
+    категориальные и наборы значений (языки, интересы) оранжевые."""
+    # 1. Сначала признаки сильнее шума, внутри групп — по важности; топ
+    # отдельными столбцами, хвост суммой
+    def beats_noise(name: str) -> bool:
+        return hits is not None and hits.get(name, 0) > HITS
+
     with source.open(encoding='utf-8') as f:
         rows = sorted(((r['Feature Id'], float(r['Importances']))
                        for r in csv.DictReader(f)),
-                      key=lambda row: row[1], reverse=True)
-    bars = [(*LABELS.get(name, (name, '')), value, _kind(name),
+                      key=lambda row: (beats_noise(row[0]), row[1]),
+                      reverse=True)
+    bars = [(LABELS.get(name, (name, ''))[0],
+             _examples(name, top_values or {}), value, _kind(name),
              name == 'photo_proba') for name, value in rows[:TOP]]
     rest = rows[TOP:]
     if rest:
-        bars.append(('Остальные', f'признаков: {len(rest)}',
+        bars.append(('Остальные', [f'признаков: {len(rest)}'],
                      sum(value for _, value in rest), 'other', False))
 
     # 2. Шкала с круглым максимумом, чтобы самый длинный столбец влез
@@ -114,13 +144,13 @@ def write_importance_svg(source: Path, output: Path) -> None:
         ]
 
     # 3. Строки: подпись, примеры ответов, столбец и значение
-    description = ['Численные признаки показаны синим, категориальные — '
-                   'оранжевым.']
+    description = ['Численные признаки показаны синим, категориальные и '
+                   'наборы значений — оранжевым.']
     for index, (label, examples, value, kind, strong) in enumerate(bars):
         gap = OTHER_GAP if kind == 'other' else 0
         y = TOP_Y + ROW * index + ROW / 2 + gap
         end = PLOT_X + value / scale * PLOT_WIDTH
-        label_y = y - 3 if examples else y + 5
+        label_y = {0: y + 5, 1: y - 3}.get(len(examples), y - 9)
         css = ' class="strong"' if strong else ''
         lines += [
             f'  <text x="{LABEL_X}" y="{label_y:.0f}" text-anchor="end"'
@@ -130,13 +160,28 @@ def write_importance_svg(source: Path, output: Path) -> None:
             f'  <text x="{end + 8:.1f}" y="{y + 5:.0f}" class="value">'
             f'{_percent(value)}</text>',
         ]
-        if examples:
-            lines.append(f'  <text x="{LABEL_X}" y="{y + 13:.0f}" '
+        for i, example in enumerate(examples):
+            caption_y = y + (13 if len(examples) == 1 else 5) + 13 * i
+            lines.append(f'  <text x="{LABEL_X}" y="{caption_y:.0f}" '
                          f'text-anchor="end" class="caption">'
-                         f'{escape(examples)}</text>')
+                         f'{escape(example)}</text>')
         description.append(f'{label}: {_percent(value)}.')
 
-    # 4. Легенда и сборка файла
+    # 4. Пунктир под признаками сильнее шума. Нет таких или все такие —
+    # без пунктира; больше TOP — пунктир перед «Остальными»
+    above = sum(beats_noise(name) for name, _ in rows)
+    if hits is not None and 0 < above < len(rows):
+        row = min(above, TOP)
+        y = TOP_Y + ROW * row + (OTHER_GAP / 2 if row == TOP else 0)
+        lines += [
+            (f'  <path class="noise" d="M{PLOT_X - 270} {y:.0f}'
+             f'H{PLOT_X + PLOT_WIDTH}"/>'),
+            (f'  <text x="{PLOT_X + PLOT_WIDTH}" y="{y - 6:.0f}" '
+             f'text-anchor="end" class="caption">граница шума</text>'),
+        ]
+        description.append(f'Сильнее шума признаков: {above}.')
+
+    # 5. Легенда и сборка файла
     legend_y = bottom + 30
     lines += [
         f'  <rect class="numeric" x="{PLOT_X}" y="{legend_y - 11}" '
@@ -146,7 +191,7 @@ def write_importance_svg(source: Path, output: Path) -> None:
         f'  <rect class="category" x="{PLOT_X + 270}" y="{legend_y - 11}" '
         f'width="14" height="14" rx="2"/>',
         f'  <text x="{PLOT_X + 292}" y="{legend_y}" class="tick">'
-        f'Категориальные</text>',
+        f'Категориальные и наборы</text>',
         '</svg>',
     ]
     height = legend_y + 24

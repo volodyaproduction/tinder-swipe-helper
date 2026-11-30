@@ -8,7 +8,7 @@ from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from features import CAT_FEATURES
+from features import CAT_FEATURES, TEXT_FEATURES
 from versions import Version
 
 N_SPLITS = 5
@@ -96,12 +96,35 @@ def fit_model(version: Version, X: pd.DataFrame | None,
         return (photo, None), photo.predict(E)
 
     # 2. CatBoost учится на честной фото-вероятности из внутренней CV
-    if E is not None:
-        X = X.assign(photo_proba=_inner_photo_proba(
-            E, y, w, groups, seed, params=version.logreg))
+    X = catboost_inputs(version=version, X=X, E=E, y=y, w=w, groups=groups,
+                        seed=seed)
     catboost = make_catboost(version.catboost, seed).fit(
-        X=X, y=y, sample_weight=w, cat_features=CAT_FEATURES)
+        X=X, y=y, sample_weight=w, cat_features=CAT_FEATURES,
+        text_features=[c for c in TEXT_FEATURES if c in X])
     return (photo, catboost), catboost.predict_proba(X)[:, 1]
+
+
+def catboost_inputs(version: Version, X: pd.DataFrame,
+                     E: np.ndarray | None, y: np.ndarray, w: np.ndarray,
+                     groups: np.ndarray, seed: int) -> pd.DataFrame:
+    """Признаки анкеты + фото-вероятность из внутренней CV (в стекинге).
+
+    Набор (языки, интересы, …), где ни одно значение не встречается
+    occurrence_lower_bound раз, не подаётся: словарь CatBoost на нём пуст,
+    и обучение падает. Так бывает на малых данных и в отдельных фолдах."""
+    # 1. Наборы без частых значений
+    min_count = int(version.catboost['dictionaries'][0]
+                    ['occurrence_lower_bound'])
+    rare = [c for c in TEXT_FEATURES
+            if not (X[c].str.split().explode().value_counts()
+                    >= min_count).any()]
+    X = X.drop(columns=rare)
+
+    # 2. Фото-вероятность
+    if E is None:
+        return X
+    return X.assign(photo_proba=_inner_photo_proba(
+        E, y, w, groups, seed, params=version.logreg))
 
 
 def predict_model(models: tuple, X: pd.DataFrame | None,
@@ -112,4 +135,4 @@ def predict_model(models: tuple, X: pd.DataFrame | None,
         return photo.predict(E)
     if photo is not None:
         X = X.assign(photo_proba=photo.predict(E))
-    return catboost.predict_proba(X)[:, 1]
+    return catboost.predict_proba(X[catboost.feature_names_])[:, 1]

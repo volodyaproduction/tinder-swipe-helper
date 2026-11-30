@@ -130,14 +130,14 @@ const releaseScore = () => {
   else scoreActive -= 1;
 };
 
-const score = async ({ rec, page }) => {
+const score = async ({ rec }) => {
   await acquireScore();
   try {
     const response = await fetch(SCORE_URL, {
       signal: AbortSignal.timeout(SCORE_TIMEOUT_MS),
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ rec, page }),
+      body: JSON.stringify({ rec }),
     });
     return response.ok ? await response.json() : null;
   } catch {

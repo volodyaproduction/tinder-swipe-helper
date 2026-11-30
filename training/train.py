@@ -15,19 +15,22 @@ import pandas as pd
 from compare import write_summary
 from dataset import load_dataset, make_groups
 from evaluation import N_REPEATS, cross_validate
-from features import CAT_FEATURES
+from features import CAT_FEATURES, TEXT_FEATURES
+from importance_noise import noise_hits
 from photo_encoder import ENCODER, REVISION, update_cache
 from pipeline import N_SPLITS, fit_model, photo_matrix
 from versions import VERSIONS, Version
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / 'models'
 SEED = 0
+TOP_VALUES = 5  # сколько частых значений набора показывать на графике
 PHOTO_FEATURE = 'LogReg на среднем эмбеддинге всех фото (SigLIP 2)'
 
 
 def train_version(version: Version, X: pd.DataFrame, meta: pd.DataFrame,
                   embeddings: dict, groups: np.ndarray) -> tuple:
-    """CV-метрики, пороги R90 и R80 и финальная модель на всех данных."""
+    """CV-метрики, пороги R90 и R80, финальная модель на всех данных и
+    граница шума для графика важности (None — версия без CatBoost)."""
     # 1. Входы версии
     y, w = meta['y'].to_numpy(), meta['w'].to_numpy()
     X = X if version.features else None
@@ -40,7 +43,12 @@ def train_version(version: Version, X: pd.DataFrame, meta: pd.DataFrame,
     # 3. Финальная модель на всех данных
     models, _ = fit_model(version=version, X=X, E=E, y=y, w=w, groups=groups,
                           seed=SEED)
-    return models, cv, thresholds
+
+    # 4. Граница шума важности
+    hits = (noise_hits(version=version, X=X, E=E, y=y, w=w, groups=groups,
+                       seed=SEED)
+            if version.features else None)
+    return models, cv, thresholds, hits
 
 
 def feature_info(version: Version, X: pd.DataFrame, photo_dim: int) -> dict:
@@ -48,15 +56,23 @@ def feature_info(version: Version, X: pd.DataFrame, photo_dim: int) -> dict:
     фото: в стекинге одна фото-вероятность, без признаков анкеты — весь
     эмбеддинг."""
     columns = list(X.columns) if version.features else []
-    numeric = [c for c in columns if c not in CAT_FEATURES]
+    numeric = [c for c in columns
+               if c not in CAT_FEATURES + TEXT_FEATURES]
     categorical = [c for c in columns if c in CAT_FEATURES]
+    text = [c for c in columns if c in TEXT_FEATURES]
+    # Самые частые значения наборов — подписи на графике важности
+    top_values = {
+        c: [v.replace('_', ' ') for v in
+            X[c].str.split().explode().value_counts().index[:TOP_VALUES]]
+        for c in text}
     n_photo = 0
     if version.photo:
         n_photo = 1 if version.features else photo_dim
     return {'n_numeric': len(numeric), 'n_categorical': len(categorical),
-            'n_photo': n_photo,
+            'n_text': len(text), 'n_photo': n_photo,
             'photo': PHOTO_FEATURE if version.photo else None,
-            'numeric': numeric, 'categorical': categorical}
+            'numeric': numeric, 'categorical': categorical, 'text': text,
+            'top_values': top_values}
 
 
 def _means(scores: dict) -> dict:
@@ -134,14 +150,14 @@ def main() -> None:
     for name in args.versions:
         version = VERSIONS[name]
         print(f'Обучаю {name}: {version.description}')
-        models, cv, thresholds = train_version(
+        models, cv, thresholds, hits = train_version(
             version, X, meta, embeddings, groups)
         save_version(name, version, models, info={
             'version': name, 'description': version.description,
             'date': datetime.now().isoformat(timespec='seconds'),
             'dataset': dataset,
             'features': feature_info(version, X, photo_dim),
-            'cv': cv, 'thresholds': thresholds,
+            'cv': cv, 'thresholds': thresholds, 'noise_hits': hits,
             'params': {
                 'cv': f'{N_SPLITS} фолдов × {N_REPEATS} повторов',
                 'catboost': version.catboost, 'logreg': version.logreg,

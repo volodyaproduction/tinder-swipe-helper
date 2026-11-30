@@ -1,7 +1,7 @@
 {
   "version": "profile-only",
   "description": "CatBoost на признаках анкеты без фото (из фото только их количество)",
-  "date": "2026-11-29T22:07:46",
+  "date": "2026-11-30T15:48:38",
   "dataset": {
     "swipes": 1978,
     "likes": 76,
@@ -10,8 +10,9 @@
     "weighted_like_rate_pct": 3.52
   },
   "features": {
-    "n_numeric": 14,
+    "n_numeric": 10,
     "n_categorical": 11,
+    "n_text": 3,
     "n_photo": 0,
     "photo": null,
     "numeric": [
@@ -21,14 +22,10 @@
       "n_prompts",
       "has_job",
       "has_school",
-      "explore",
       "verified",
       "height",
       "distance_mi",
-      "age",
-      "lang_ru",
-      "lang_en",
-      "lang_hy"
+      "age"
     ],
     "categorical": [
       "intent",
@@ -42,65 +39,119 @@
       "drinking",
       "family_plans",
       "social_media"
-    ]
+    ],
+    "text": [
+      "languages",
+      "interests",
+      "orientation"
+    ],
+    "top_values": {
+      "languages": [
+        "English",
+        "Russian",
+        "Armenian",
+        "Spanish",
+        "French"
+      ],
+      "interests": [
+        "Travel",
+        "Reading",
+        "Nature",
+        "Binge-Watching TV shows",
+        "Foodie"
+      ],
+      "orientation": [
+        "Straight",
+        "Bisexual",
+        "Demisexual",
+        "Queer",
+        "Pansexual"
+      ]
+    }
   },
   "cv": {
     "test": {
       "ROC-AUC": {
-        "mean": 79.79,
-        "std": 0.83
+        "mean": 79.81,
+        "std": 0.65
       },
       "PR-AUC": {
-        "mean": 12.69,
-        "std": 0.8
+        "mean": 13.08,
+        "std": 0.61
       },
       "Precision@R90": {
-        "mean": 6.1,
-        "std": 0.66
+        "mean": 6.04,
+        "std": 0.34
       },
       "PPR@R90": {
-        "mean": 52.92,
-        "std": 5.47
+        "mean": 53.1,
+        "std": 3.22
       },
       "Precision@R80": {
-        "mean": 8.0,
-        "std": 1.01
+        "mean": 8.37,
+        "std": 0.48
       },
       "PPR@R80": {
-        "mean": 35.78,
-        "std": 4.34
+        "mean": 33.87,
+        "std": 1.85
       }
     },
     "train": {
       "ROC-AUC": {
-        "mean": 92.37,
-        "std": 1.06
+        "mean": 95.04,
+        "std": 0.8
       },
       "PR-AUC": {
-        "mean": 45.43,
-        "std": 5.18
+        "mean": 60.67,
+        "std": 4.27
       },
       "Precision@R90": {
-        "mean": 12.18,
-        "std": 2.13
+        "mean": 21.21,
+        "std": 4.47
       },
       "PPR@R90": {
-        "mean": 26.73,
-        "std": 4.02
+        "mean": 15.62,
+        "std": 3.39
       },
       "Precision@R80": {
-        "mean": 19.37,
-        "std": 4.74
+        "mean": 33.2,
+        "std": 5.62
       },
       "PPR@R80": {
-        "mean": 15.31,
-        "std": 3.22
+        "mean": 8.76,
+        "std": 1.56
       }
     }
   },
   "thresholds": {
-    "R90": 0.07880478780210676,
-    "R80": 0.1242034747593801
+    "R90": 0.07409568471171633,
+    "R80": 0.12351571516878126
+  },
+  "noise_hits": {
+    "bio_len": 1.0,
+    "n_photos": 1.0,
+    "n_descriptors": 0.2,
+    "n_prompts": 0.0,
+    "has_job": 0.0,
+    "has_school": 0.0,
+    "verified": 0.0,
+    "height": 0.0,
+    "distance_mi": 0.0,
+    "age": 0.0,
+    "intent": 0.0,
+    "smoking": 0.0,
+    "education": 0.0,
+    "workout": 0.0,
+    "pets": 0.0,
+    "love_style": 0.0,
+    "zodiac": 0.0,
+    "communication": 0.0,
+    "drinking": 0.0,
+    "family_plans": 0.0,
+    "social_media": 0.0,
+    "languages": 0.0,
+    "interests": 1.0,
+    "orientation": 0.0
   },
   "params": {
     "cv": "5 фолдов × 5 повторов",
@@ -109,13 +160,18 @@
       "depth": 3,
       "learning_rate": 0.05,
       "l2_leaf_reg": 10,
-      "auto_class_weights": "SqrtBalanced"
+      "auto_class_weights": "SqrtBalanced",
+      "dictionaries": [
+        {
+          "dictionary_id": "Word",
+          "occurrence_lower_bound": "5"
+        }
+      ],
+      "feature_calcers": [
+        "BoW"
+      ]
     },
-    "logreg": {
-      "C": 0.001,
-      "class_weight": "balanced",
-      "max_iter": 5000
-    },
+    "logreg": null,
     "encoder": "google/siglip2-base-patch16-224@75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2"
   }
 }

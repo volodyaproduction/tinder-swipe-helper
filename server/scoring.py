@@ -49,6 +49,20 @@ transformers.logging.set_verbosity_error()
 transformers.logging.disable_progress_bar()
 
 
+def _check_features(path: Path, catboost) -> None:
+    """Модель от старого кода (model.joblib не в git) ждёт признаки,
+    которых код больше не строит: падаем при запуске, а не на /score."""
+    if catboost is None:
+        return
+    built = build_features(rec={"user": {}}, ts="2000-01-01")
+    missing = set(catboost.feature_names_) - set(built) - {"photo_proba"}
+    if missing:
+        raise RuntimeError(
+            f"{path}: модель ждёт признаки {', '.join(sorted(missing))}, "
+            f"их больше нет в коде — переобучи: training/train.py"
+        )
+
+
 class Scorer:
     """Модель, энкодер фото и порог. Вызовы идут по одному: энкодер на
     MPS нельзя гонять из нескольких потоков сразу."""
@@ -60,6 +74,7 @@ class Scorer:
         if bundle["encoder_revision"] != REVISION:
             raise RuntimeError(f"{path}: модель обучена на другом энкодере")
         self.models = (bundle["photo_model"], bundle["catboost"])
+        _check_features(path=path, catboost=bundle["catboost"])
         self.use_photo = bundle["photo"]
         if RECALL not in bundle["thresholds"]:
             raise RuntimeError(
@@ -73,10 +88,10 @@ class Scorer:
         self._lock = asyncio.Lock()
 
     async def score(
-        self, client: httpx.AsyncClient, rec: dict, page: str | None
+        self, client: httpx.AsyncClient, rec: dict
     ) -> float:
-        """Вероятность лайка. Признаки — как при обучении: страница, где
-        анкету покажут, и текущее время вместо времени свайпа."""
+        """Вероятность лайка. Признаки — как при обучении, с текущим
+        временем вместо времени свайпа."""
         # 1. Фото скачиваем параллельно со скорингом соседних анкет
         photos = []
         if self.use_photo:
@@ -86,14 +101,14 @@ class Scorer:
         ts = datetime.now(tz=timezone.utc).isoformat()
         async with self._lock:
             return await asyncio.to_thread(
-                self._predict, rec=rec, page=page, ts=ts, photos=photos
+                self._predict, rec=rec, ts=ts, photos=photos
             )
 
     def _predict(
-        self, rec: dict, page: str | None, ts: str, photos: list[bytes]
+        self, rec: dict, ts: str, photos: list[bytes]
     ) -> float:
         # 1. Признаки анкеты
-        X = pd.DataFrame([build_features(rec=rec, page=page, ts=ts)])
+        X = pd.DataFrame([build_features(rec=rec, ts=ts)])
 
         # 2. Средний эмбеддинг фото; битые пропускаем. Нет фото → строка
         # NaN, и фото-модель вернёт долю лайков трейна (как при обучении)

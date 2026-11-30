@@ -59,7 +59,7 @@ def load_dataset(until: int | None = None
         photos = [folder / p if p and (folder / p).exists() else None
                   for p in swipe['photos']]
         features.append(build_features(
-            rec=swipe['rec'], page=swipe.get('page'), ts=swipe['ts']))
+            rec=swipe['rec'], ts=swipe['ts']))
         meta.append({
             'folder': folder.name,
             'user_id': swipe['user_id'],

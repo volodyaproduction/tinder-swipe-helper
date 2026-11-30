@@ -42,7 +42,6 @@ class ScoreRequest(BaseModel):
     """Анкета из ленты, которую ещё не показали."""
 
     rec: dict
-    page: str | None = None  # вкладка, где анкету покажут
 
 
 @asynccontextmanager
@@ -83,7 +82,7 @@ async def score(request: ScoreRequest) -> dict:
     if app.state.scorer is None:
         raise HTTPException(status_code=503, detail="модель не загружена")
     proba = await app.state.scorer.score(
-        client=app.state.client, rec=request.rec, page=request.page
+        client=app.state.client, rec=request.rec
     )
     return {
         "score": proba,

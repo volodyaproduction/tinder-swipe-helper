@@ -20,6 +20,12 @@ LOGREG = {'C': 0.001, 'class_weight': 'balanced', 'max_iter': 5000}
 CATBOOST = {
     'iterations': 150, 'depth': 3, 'learning_rate': 0.05,
     'l2_leaf_reg': 10, 'auto_class_weights': 'SqrtBalanced',
+    # Текстовые признаки (языки, интересы, ориентация): флаг на каждое
+    # значение, встреченное ≥ 5 раз. Без биграмм: на редких наборах
+    # (ориентация) их словарь в фолде пуст, и CatBoost падает
+    'dictionaries': [{'dictionary_id': 'Word',
+                      'occurrence_lower_bound': '5'}],
+    'feature_calcers': ['BoW'],
 }
 
 

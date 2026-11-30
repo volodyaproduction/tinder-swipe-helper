@@ -74,7 +74,8 @@ def _datasets(infos: list[dict]) -> list[str]:
 
 def _n_features(features: dict) -> str:
     """Число признаков с расшифровкой вклада фото."""
-    n_tab = features['n_numeric'] + features['n_categorical']
+    n_tab = (features['n_numeric'] + features['n_categorical']
+             + features.get('n_text', 0))
     n_photo = features['n_photo']
     if not n_photo:
         return str(n_tab)
@@ -85,7 +86,7 @@ def _n_features(features: dict) -> str:
 
 def _params(info: dict, snapshot: dict) -> str:
     """Коротко параметры CatBoost из записи истории; без CatBoost — прочерк."""
-    if not info['features']['n_numeric'] + info['features']['n_categorical']:
+    if not info['features']['numeric'] + info['features']['categorical']:
         return '—'
     p = snapshot.get('params', {}).get('catboost')
     if not p:
@@ -135,7 +136,11 @@ def write_summary() -> str:
     write_metrics_svg(infos=infos, output=METRICS_SVG)
     # У рабочей версии без CatBoost важности нет: старый график не оставляем
     if IMPORTANCE_CSV.exists():
-        write_importance_svg(source=IMPORTANCE_CSV, output=IMPORTANCE_SVG)
+        working = next((i for i in infos if i['version'] == WORKING), {})
+        write_importance_svg(
+            source=IMPORTANCE_CSV, output=IMPORTANCE_SVG,
+            hits=working.get('noise_hits'),
+            top_values=working.get('features', {}).get('top_values', {}))
     else:
         IMPORTANCE_SVG.unlink(missing_ok=True)
     return text

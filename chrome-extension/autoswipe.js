@@ -67,8 +67,8 @@ const opened = new Set(); // user_id анкет, открытых из-под ш
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // 3. Скор: запрос на сервер через background, заранее для каждой анкеты
-const requestScore = (userId, rec, page) => {
-  const request = chrome.runtime.sendMessage({ type: 'score', rec, page })
+const requestScore = (userId, rec) => {
+  const request = chrome.runtime.sendMessage({ type: 'score', rec })
     .catch(() => null)
     .then((result) => {
       // Анкету уже свайпнули (или запросили заново) — ответ устарел
@@ -88,7 +88,7 @@ function scoreRecs(source, recs) {
   for (const rec of recs) {
     const userId = rec.user._id;
     if (!scores.has(userId) && !scored.has(userId)) {
-      requestScore(userId, rec, location.pathname);
+      requestScore(userId, rec);
     }
   }
 }
@@ -97,7 +97,7 @@ const scoreOf = (userId) => {
   if (scored.has(userId)) return scored.get(userId);
   const cached = recsCache.get(userId);
   const request = scores.get(userId)
-    ?? (cached && requestScore(userId, cached.rec, location.pathname));
+    ?? (cached && requestScore(userId, cached.rec));
   if (!request) return null;
   return Promise.race([request, sleep(WAIT_SCORE_MS).then(() => null)]);
 };
