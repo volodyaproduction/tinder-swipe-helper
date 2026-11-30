@@ -1,6 +1,6 @@
 {
   "version": "model-1",
-  "description": "baseline-1 + фото-вероятность от LogReg из baseline-2, стекинг в CatBoost",
+  "description": "profile-only + фото-вероятность от LogReg из photo-only, стекинг в CatBoost",
   "date": "2026-11-29T22:07:54",
   "dataset": {
     "swipes": 1978,

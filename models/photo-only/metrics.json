@@ -1,5 +1,5 @@
 {
-  "version": "baseline-2",
+  "version": "photo-only",
   "description": "Только фото: LogReg на среднем эмбеддинге SigLIP 2 всех фото анкеты, без признаков анкеты",
   "date": "2026-11-29T22:07:47",
   "dataset": {

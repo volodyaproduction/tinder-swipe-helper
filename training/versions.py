@@ -41,17 +41,18 @@ class Version:
 
 
 VERSIONS = {
-    'baseline-1': Version(
+    'profile-only': Version(
         description='CatBoost на признаках анкеты без фото '
                     '(из фото только их количество)',
         title='Только анкета', method='CatBoost', catboost=CATBOOST),
-    'baseline-2': Version(
+    'photo-only': Version(
         description='Только фото: LogReg на среднем эмбеддинге SigLIP 2 '
                     'всех фото анкеты, без признаков анкеты',
         title='Только фото', method='SigLIP 2 + LogReg', logreg=LOGREG),
     'model-1': Version(
-        description='baseline-1 + фото-вероятность от LogReg из baseline-2, '
+        description='profile-only + фото-вероятность от LogReg из photo-only, '
                     'стекинг в CatBoost',
-        title='Фото + анкета', logreg=LOGREG, catboost=CATBOOST),
+        title='Фото + анкета', method='photos+profile',
+        logreg=LOGREG, catboost=CATBOOST),
 }
 WORKING = 'model-1'

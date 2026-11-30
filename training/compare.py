@@ -5,7 +5,7 @@ from pathlib import Path
 
 from importance_svg import write_importance_svg
 from metrics_svg import write_metrics_svg
-from versions import WORKING
+from versions import VERSIONS, WORKING
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS_DIR = ROOT / 'models'
@@ -112,8 +112,8 @@ def _history(version: str) -> list[dict]:
 def write_summary() -> str:
     """Собирает сводку моделей и SVG для главного README."""
     # 1. Текущие метрики версий: test / train
-    infos = [json.loads(p.read_text())
-             for p in sorted(MODELS_DIR.glob('*/metrics.json'))]
+    infos = [json.loads(path.read_text()) for name in VERSIONS
+             if (path := MODELS_DIR / name / 'metrics.json').exists()]
     rows = [[i['version'], _n_features(i['features']), *_cells(i['cv'])]
             for i in infos]
     lines = [HEADER, '## Версии', '', *_datasets(infos), '']

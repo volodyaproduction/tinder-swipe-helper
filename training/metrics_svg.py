@@ -44,6 +44,7 @@ STYLE = """  <style>
     .test { fill: var(--test); font-weight: 700; }
     .train { fill: var(--train); font-size: 14px; }
     .legend { font-size: 13px; }
+    .aside { opacity: 0.5; }
     .header-bg { fill: var(--header); }
     .main-row { fill: var(--main-row); }
     .border { fill: none; stroke: var(--line); }
@@ -115,11 +116,15 @@ def write_metrics_svg(infos: list[dict], output: Path) -> None:
         if mixed:
             d = info['dataset']
             method = f'Свайпов {_count(d["swipes"])} · лайков {_count(d["likes"])}'
+        caption = ' · '.join(part for part in (key, method) if part)
+        # Части рабочей модели бледные: они для сравнения, а не для выбора
         if key == WORKING:
             lines.append(f'    <rect class="main-row" x="18" y="{y}" width="864" height="64"/>')
-        lines.append(f'    <text x="38" y="{y + (27 if method else 37)}" class="strong">{escape(name)}</text>')
-        if method:
-            lines.append(f'    <text x="38" y="{y + 48}" class="caption">{escape(method)}</text>')
+            lines.append('    <g>')
+        else:
+            lines.append('    <g class="aside">')
+        lines.append(f'    <text x="38" y="{y + 27}" class="strong">{escape(name)}</text>')
+        lines.append(f'    <text x="38" y="{y + 48}" class="caption">{escape(caption)}</text>')
         description.append(f'{name}.')
         for metric, x in COLUMNS:
             test = _value(info['cv']['test'][metric])
@@ -129,6 +134,7 @@ def write_metrics_svg(infos: list[dict], output: Path) -> None:
                 f'    <text x="{x}" y="{y + 48}" text-anchor="middle" class="metric train">{train}</text>',
             ])
             description.append(f'{metric}. Test {test}, train {train}.')
+        lines.append('    </g>')
     separators = [84, *(132 + index * 64 for index in range(len(models)))]
     rules = ' '.join(f'M18 {y}H882' for y in separators)
     lines.extend([
@@ -139,6 +145,8 @@ def write_metrics_svg(infos: list[dict], output: Path) -> None:
         f'  <text x="43" y="{bottom + 36}" class="test legend">test</text>',
         f'  <rect class="train-key" x="94" y="{bottom + 25}" width="14" height="14" rx="3"/>',
         f'  <text x="117" y="{bottom + 36}" class="train legend">train</text>',
+        f'  <text x="182" y="{bottom + 36}" class="caption">'
+        f'Бледные строки — модель по частям, для сравнения</text>',
         '</svg>',
     ])
     header = [

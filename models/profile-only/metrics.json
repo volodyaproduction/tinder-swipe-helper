@@ -1,5 +1,5 @@
 {
-  "version": "baseline-1",
+  "version": "profile-only",
   "description": "CatBoost на признаках анкеты без фото (из фото только их количество)",
   "date": "2026-11-29T22:07:46",
   "dataset": {
