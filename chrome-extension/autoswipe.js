@@ -5,7 +5,7 @@
 // делает — решаешь ты. Часть слабых тоже отдаёт тебе (жребий): на них
 // модель учится видеть свои ошибки.
 // «Автомат» (A): модель сама ставит лайк сильной или ✕ слабой.
-// «Шторка» (S): фото анкет скрыты, пока модель не решит, что решать тебе.
+// «Размытие» (S): фото анкет скрыты, пока модель не решит, что решать тебе.
 // Берёт recsCache и photoOwners из content.js.
 
 // 1. Настройки
@@ -35,10 +35,11 @@ const PANEL_ID = 'swipe-logger-modes';
 const SCORE_STATUS_MS = 500; // готова ли оценка анкеты на экране
 const SCORING = 'считаю оценку'; // статус с колёсиком
 const READY = 'оценка готова';
+const COLLECTING = 'Сбор данных: модель ещё не обучена'; // без кнопок
 const SPIN_STYLE_ID = 'swipe-logger-spin';
 const PANEL_WIDTH = '200px'; // как у тоста под панелью
 const PREVIOUS_SCORE_MS = 2500; // сколько виден скор прошлой анкеты
-const CURTAIN_KEY = 'KeyS'; // шторка: фото скрыты, пока не нажал F или A
+const CURTAIN_KEY = 'KeyS'; // размытие: фото скрыты, пока не нажал F или A
 const CURTAIN_STORAGE_KEY = 'curtain'; // вкл/выкл, chrome.storage.local
 const CURTAIN_BUTTON_ID = 'swipe-logger-curtain';
 const CURTAIN_BLUR = '40px';
@@ -61,8 +62,10 @@ let userInputAt = 0; // когда ты сам нажал клавишу или 
 let busy = false; // модель выполняет нажатие
 let swipeWaiters = [];
 let note = null; // { userId, text } — итог нажатия, пока анкета на экране
-let curtain = false; // шторка включена
-const opened = new Set(); // user_id анкет, открытых из-под шторки
+let curtain = false; // размытие действует (включено и модель есть)
+let curtainWanted = false; // размытие включил ты, из chrome.storage.local
+let modelReady = false; // сервер загрузил модель (content.js, /health)
+const opened = new Set(); // user_id анкет, с которых снято размытие
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -126,7 +129,7 @@ function takeInference(userId) {
     threshold: result?.threshold ?? null,
     model: result?.model ?? null,
     ...(by === 'explore' && { explore_rate: EXPLORE_RATE }),
-    // Свайпнута из-под шторки (фото были скрыты): твой такой свайп —
+    // Свайпнута с размытым фото (фото были скрыты): твой такой свайп —
     // решение вслепую, в обучение не идёт
     ...(hidden && { hidden }),
   };
@@ -213,15 +216,15 @@ const act = async (mode) => {
     render(`${MODE_LABELS[mode]}: ${SCORING}`);
     const result = await scoreOf(userId);
     if (!result) {
-      // Без оценки (модель не обучена или сервер не запущен — тогда
-      // висит оранжевая полоса) расширение только собирает свайпы
+      // Без оценки (сервер упал — тогда висит оранжевая полоса — или
+      // модель не ответила) расширение только собирает свайпы
       if (currentCard() === userId) reveal(userId);
       return showNote(userId, 'нет оценки — решай сам');
     }
     if (currentCard() !== userId) return; // пока считали, свайпнул сам
 
-    // 7.2. Фильтр отдаёт тебе сильную и по жребию слабую (открывает её
-    //      из-под шторки). Жребий один раз на анкету: повторное нажатие F
+    // 7.2. Фильтр отдаёт тебе сильную и по жребию слабую (снимает с неё
+    //      размытие). Жребий один раз на анкету: повторное нажатие F
     //      его не перебрасывает
     const strong = result.score >= result.threshold;
     if (mode === 'filter' && !strong && !exploreDraws.has(userId)) {
@@ -257,6 +260,7 @@ const showNote = (userId, text) => {
 };
 
 function status() {
+  if (!modelReady) return COLLECTING;
   const userId = currentCard();
   if (note?.userId === userId) return note.text;
   note = null;
@@ -266,7 +270,7 @@ function status() {
 }
 
 // 9. Панель справа по центру, над тостом: состояние, кнопки
-//    режимов и шторки
+//    режимов и размытия
 const spinner = () => {
   if (!document.getElementById(SPIN_STYLE_ID)) {
     const style = document.createElement('style');
@@ -363,10 +367,10 @@ const createPanel = () => {
     return button;
   });
 
-  // 9.1.3. Шторка под кнопками режимов
+  // 9.1.3. Размытие под кнопками режимов
   const curtainButton = makeButton(
-    '', '', // название и подпись зависят от состояния шторки
-    'При включённой шторке фото размыты. По F видны анкеты с высоким шансом '
+    '', '', // название и подпись зависят от состояния размытия
+    'Фото в ленте размыты. По F видны анкеты с высоким шансом '
       + 'лайка и изредка другие — для проверки модели.',
     toggleCurtain,
   );
@@ -374,8 +378,28 @@ const createPanel = () => {
   panel.append(previous, label, modeTitle, ...buttons, curtainButton);
   document.documentElement.append(panel);
   updateCurtainButton();
+  showModelControls(panel);
   return panel;
 };
+
+// 9.1.4. Без модели кнопки режимов и размытия бесполезны: прячем их, над
+//        тостом остаётся только строка «Сбор данных»
+const showModelControls = (panel) => {
+  for (const control of [...panel.children].slice(2)) {
+    control.style.display = modelReady ? '' : 'none';
+  }
+};
+
+// content.js: сервер ответил, есть ли модель. Размытие включаем, только
+// когда модель есть, иначе фото размыты, а открыть их нечем
+function setModelReady(ready) {
+  if (ready === modelReady) return;
+  modelReady = ready;
+  const panel = document.getElementById(PANEL_ID);
+  if (panel) showModelControls(panel);
+  setCurtain(curtainWanted && ready);
+  render(status());
+}
 
 // 9.2. Обновляется только строка состояния; колёсико — пока считается
 let rendered = null;
@@ -426,6 +450,7 @@ document.addEventListener('keydown', (event) => {
   if (!event.isTrusted || event.repeat || event.ctrlKey || event.metaKey
     || event.altKey || target.isContentEditable
     || ['INPUT', 'TEXTAREA'].includes(target.tagName)) return;
+  if (!modelReady) return; // кнопки скрыты — клавиши тоже не действуют
   const mode = MODE_KEYS[event.code];
   if (mode) {
     modeButtons.get(event.code)?.setAttribute('data-pressed', '');
@@ -443,12 +468,12 @@ window.addEventListener('blur', () => {
   for (const button of modeButtons.values()) button.removeAttribute('data-pressed');
 });
 
-// 11. Шторка: фото анкет из ленты размыты, пока ты не нажал F (или A).
+// 11. Размытие: фото анкет из ленты размыты, пока ты не нажал F (или A).
 //     Закрыты все анкеты, а не только слабые: иначе по открытой было бы
 //     видно, что она сильная, и жребий explore перестал бы быть честным
 const curtainStyle = document.createElement('style');
-// Размытие действует, только пока на <html> флаг шторки: выключенная
-// шторка не оставит размытым фото, которое Tinder успел подменить
+// Blur действует, только пока на <html> флаг размытия: выключенное
+// размытие не оставит размытым фото, которое Tinder успел подменить
 curtainStyle.textContent = `html[${CURTAIN_ATTR}] [${BLUR_ATTR}] {`
   + ` filter: blur(${CURTAIN_BLUR}) !important; }`;
 document.documentElement.append(curtainStyle);
@@ -468,7 +493,7 @@ const markPhotos = (root = document) => {
 
 // 11.2. Новые фото помечаем сразу при вставке, до отрисовки: следующая
 //       анкета в стопке не мелькает открытой. Наблюдаем, только пока
-//       шторка включена
+//       размытие включено
 const photoObserver = new MutationObserver((mutations) => {
   for (const { type, target, addedNodes } of mutations) {
     if (type === 'childList') addedNodes.forEach((node) => markPhotos(node));
@@ -515,7 +540,7 @@ function updateCurtainButton() {
   const button = document.getElementById(CURTAIN_BUTTON_ID);
   if (!button) return;
   const [title, subtitle] = button.children;
-  title.textContent = `Шторка: ${curtain ? 'вкл' : 'выкл'}`
+  title.textContent = `Размытие: ${curtain ? 'вкл' : 'выкл'}`
     + ` · ${CURTAIN_KEY.slice(3)}`;
   subtitle.textContent = curtain
     ? 'По F покажет фото анкет с высоким шансом лайка'
@@ -543,13 +568,17 @@ const setCurtain = (on) => {
 };
 
 function toggleCurtain() {
-  setCurtain(!curtain);
-  chrome.storage.local.set({ [CURTAIN_STORAGE_KEY]: curtain })
-    .catch((error) => console.warn('[swipe-logger] шторка', error));
+  curtainWanted = !curtain;
+  setCurtain(curtainWanted);
+  chrome.storage.local.set({ [CURTAIN_STORAGE_KEY]: curtainWanted })
+    .catch((error) => console.warn('[swipe-logger] размытие', error));
 }
 
 chrome.storage.local.get(CURTAIN_STORAGE_KEY)
-  .then((stored) => setCurtain(stored[CURTAIN_STORAGE_KEY] === true))
-  .catch((error) => console.warn('[swipe-logger] шторка', error));
+  .then((stored) => {
+    curtainWanted = stored[CURTAIN_STORAGE_KEY] === true;
+    setCurtain(curtainWanted && modelReady);
+  })
+  .catch((error) => console.warn('[swipe-logger] размытие', error));
 
 render('');

@@ -58,7 +58,7 @@ async def lifespan(app: FastAPI):
               f"{app.state.scorer.threshold * 100:.2f} %")
     except Exception as error:  # любой сбой модели не должен мешать журналу
         app.state.scorer = None
-        print(f"Модель не загружена, кнопки модели не работают: {error!r}")
+        print(f"Модель не загружена, кнопки модели скрыты: {error!r}")
 
     # 3. Один HTTP-клиент на всё время работы сервера
     async with httpx.AsyncClient(timeout=30, follow_redirects=True) as client:
@@ -72,8 +72,9 @@ app = FastAPI(title="Tinder swipe logger", lifespan=lifespan)
 
 @app.get(path="/health")
 async def health() -> dict:
-    # Расширение опрашивает раз в несколько секунд: жив ли сервер
-    return {"ok": True}
+    # Расширение опрашивает раз в несколько секунд: жив ли сервер и есть ли
+    # модель (без неё кнопки модели скрыты)
+    return {"ok": True, "model": app.state.scorer is not None}
 
 
 @app.post(path="/score")

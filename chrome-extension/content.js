@@ -233,9 +233,11 @@ function showDisconnected() {
 const checkStatus = async () => {
   if (!chrome.runtime?.id) return showDisconnected();
   try {
-    const { serverUp, queued } = await chrome.runtime.sendMessage({
+    const { serverUp, queued, hasModel } = await chrome.runtime.sendMessage({
       type: 'ping',
     });
+    // Сервер молчит — кнопки модели остаются как были (autoswipe.js)
+    if (hasModel !== null) setModelReady(hasModel);
     if (serverUp) return hideBanner(SERVER_DOWN_ID);
     hideBanner(SAVED_ID);
     showBanner(

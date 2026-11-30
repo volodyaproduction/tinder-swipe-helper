@@ -39,7 +39,7 @@ STYLE = """  <style>
     }
     text { fill: var(--ink); font-size: 15px; }
     .heading, .strong { font-weight: 700; }
-    .caption { fill: var(--muted); font-size: 13px; }
+    .caption { fill: var(--muted); font-size: 13px; font-weight: 400; }
     .metric { font-variant-numeric: tabular-nums; }
     .test { fill: var(--test); font-weight: 700; }
     .train { fill: var(--train); font-size: 14px; }
@@ -116,14 +116,17 @@ def write_metrics_svg(infos: list[dict], output: Path) -> None:
         if mixed:
             d = info['dataset']
             method = f'Свайпов {_count(d["swipes"])} · лайков {_count(d["likes"])}'
-        caption = ' · '.join(part for part in (key, method) if part)
+        # Ключ версии — к названию, под ним формула: что над чем обучено
+        caption = method
         # Части рабочей модели бледные: они для сравнения, а не для выбора
         if key == WORKING:
             lines.append(f'    <rect class="main-row" x="18" y="{y}" width="864" height="64"/>')
             lines.append('    <g>')
         else:
             lines.append('    <g class="aside">')
-        lines.append(f'    <text x="38" y="{y + 27}" class="strong">{escape(name)}</text>')
+        lines.append(f'    <text x="38" y="{y + 27}" class="strong">'
+                     f'{escape(name)}<tspan class="caption"> · '
+                     f'{escape(key)}</tspan></text>')
         lines.append(f'    <text x="38" y="{y + 48}" class="caption">{escape(caption)}</text>')
         description.append(f'{name}.')
         for metric, x in COLUMNS:

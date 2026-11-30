@@ -50,15 +50,15 @@ VERSIONS = {
     'profile-only': Version(
         description='CatBoost на признаках анкеты без фото '
                     '(из фото только их количество)',
-        title='Только анкета', method='CatBoost', catboost=CATBOOST),
+        title='Только анкета', method='CatBoost(profile)', catboost=CATBOOST),
     'photo-only': Version(
         description='Только фото: LogReg на среднем эмбеддинге SigLIP 2 '
                     'всех фото анкеты, без признаков анкеты',
-        title='Только фото', method='SigLIP 2 + LogReg', logreg=LOGREG),
+        title='Только фото', method='LogReg(фото)', logreg=LOGREG),
     'model-1': Version(
         description='profile-only + фото-вероятность от LogReg из photo-only, '
                     'стекинг в CatBoost',
-        title='Фото + анкета', method='photos+profile',
+        title='Фото + анкета', method='CatBoost(profile + LogReg(фото))',
         logreg=LOGREG, catboost=CATBOOST),
 }
 WORKING = 'model-1'

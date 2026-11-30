@@ -34,7 +34,7 @@
     }
     text { fill: var(--ink); font-size: 15px; }
     .heading, .strong { font-weight: 700; }
-    .caption { fill: var(--muted); font-size: 13px; }
+    .caption { fill: var(--muted); font-size: 13px; font-weight: 400; }
     .metric { font-variant-numeric: tabular-nums; }
     .test { fill: var(--test); font-weight: 700; }
     .train { fill: var(--train); font-size: 14px; }
@@ -63,8 +63,8 @@
     <text x="647" y="113" text-anchor="middle" class="metric">3.52</text>
     <text x="804" y="113" text-anchor="middle" class="metric">90.00</text>
     <g class="aside">
-    <text x="38" y="159" class="strong">Только анкета</text>
-    <text x="38" y="180" class="caption">profile-only · CatBoost</text>
+    <text x="38" y="159" class="strong">Только анкета<tspan class="caption"> · profile-only</tspan></text>
+    <text x="38" y="180" class="caption">CatBoost(profile)</text>
     <text x="333" y="159" text-anchor="middle" class="metric test">79.81 ± 0.65</text>
     <text x="333" y="180" text-anchor="middle" class="metric train">95.04 ± 0.80</text>
     <text x="490" y="159" text-anchor="middle" class="metric test">13.08 ± 0.61</text>
@@ -75,8 +75,8 @@
     <text x="804" y="180" text-anchor="middle" class="metric train">15.62 ± 3.39</text>
     </g>
     <g class="aside">
-    <text x="38" y="223" class="strong">Только фото</text>
-    <text x="38" y="244" class="caption">photo-only · SigLIP 2 + LogReg</text>
+    <text x="38" y="223" class="strong">Только фото<tspan class="caption"> · photo-only</tspan></text>
+    <text x="38" y="244" class="caption">LogReg(фото)</text>
     <text x="333" y="223" text-anchor="middle" class="metric test">89.57 ± 0.58</text>
     <text x="333" y="244" text-anchor="middle" class="metric train">97.41 ± 0.24</text>
     <text x="490" y="223" text-anchor="middle" class="metric test">19.70 ± 1.08</text>
@@ -88,8 +88,8 @@
     </g>
     <rect class="main-row" x="18" y="260" width="864" height="64"/>
     <g>
-    <text x="38" y="287" class="strong">Фото + анкета</text>
-    <text x="38" y="308" class="caption">model-1 · photos+profile</text>
+    <text x="38" y="287" class="strong">Фото + анкета<tspan class="caption"> · model-1</tspan></text>
+    <text x="38" y="308" class="caption">CatBoost(profile + LogReg(фото))</text>
     <text x="333" y="287" text-anchor="middle" class="metric test">89.40 ± 0.47</text>
     <text x="333" y="308" text-anchor="middle" class="metric train">97.26 ± 0.44</text>
     <text x="490" y="287" text-anchor="middle" class="metric test">23.72 ± 2.65</text>

@@ -83,13 +83,18 @@ const flush = async () => {
 };
 
 // 5. Состояние сервера: значок расширения (OK / число свайпов в очереди)
-//    и ответ вкладке для оранжевой полосы. Ожил сервер — сразу досылаем
-//    очередь
+//    и ответ вкладке для оранжевой полосы и кнопок модели. Ожил сервер —
+//    сразу досылаем очередь. hasModel = null: сервер молчит, неизвестно
 const checkServer = async () => {
   let serverUp;
+  let hasModel = null;
   try {
     const signal = AbortSignal.timeout(HEALTH_TIMEOUT_MS);
-    serverUp = (await fetch(HEALTH_URL, { signal })).ok;
+    const response = await fetch(HEALTH_URL, { signal });
+    serverUp = response.ok;
+    if (serverUp) {
+      hasModel = (await response.json().catch(() => ({}))).model === true;
+    }
   } catch {
     serverUp = false;
   }
@@ -108,7 +113,7 @@ const checkServer = async () => {
       ? 'Сервер работает, свайпы сохраняются'
       : `Сервер не запущен, в очереди: ${queued}`,
   });
-  return { serverUp, queued };
+  return { serverUp, queued, hasModel };
 };
 
 // 6. Скор анкеты для режимов фильтра и автомата; null — сервер или

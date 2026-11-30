@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="498" viewBox="0 0 900 498" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="316" viewBox="0 0 900 316" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
   <defs>
     <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></linearGradient>
-    <filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4.5"/></filter>
-    <filter id="blur-props" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="blur-props" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.7"/></filter>
     <clipPath id="clipL"><rect x="120" y="76" width="220" height="320" rx="14"/></clipPath><clipPath id="clipR"><rect x="560" y="76" width="220" height="320" rx="14"/></clipPath>
     <pattern id="grain" width="17" height="19" patternUnits="userSpaceOnUse">
       <path d="M1 2h.5 M6 1h.6 M15 4h.5 M3 7h.4 M8 11h.8 M12 14h.4 M4 16h.6 M15 18h.5" stroke="#242424" stroke-width=".42" stroke-linecap="round" opacity=".36"/>
@@ -18,26 +18,31 @@
       <path d="M-5 63 H6 V83 Q1 88 -5 84Z M-3 88 H5 C5 105 15 115 22 125 L23 131 Q15 139 4 140 L1 133 Q-2 115 -7 108 Q-11 101 -3 88Z" fill="#4C4C4C"/>
       <path d="M7 136 Q15 134 20 130" fill="none" stroke="#242424" stroke-width="2" stroke-linecap="round"/>
     </g>
-  </defs>
-  <style>
-    .panel { stroke: #C8D0D8; }
-    .heading { fill: #24292F; }
-    .reject { stroke: #C83263; }
-    .like-ring { stroke: #27834B; }
-    .like-icon { fill: #27834B; }
-    @media (prefers-color-scheme: dark) {
-      .panel { stroke: #3D444D; }
-      .heading { fill: #E6EDF3; }
-      .reject { stroke: #FF779F; }
-      .like-ring { stroke: #64CD84; }
-      .like-icon { fill: #64CD84; }
-    }
-  </style>
-
-  <rect class="panel" x="20" y="20" width="420" height="458" rx="12" fill="none"/>
-  <text class="heading" x="230" y="54" font-size="18" font-weight="700" text-anchor="middle">Низкий скор</text>
-  <g clip-path="url(#clipL)">
-    <!-- 1. Аня у окна закусочной. Шторка сильнее размывает портрет, чем реквизит. -->
+    <!-- Размытие для Лизы: то же, что у портрета Ани (#blur). -->
+    <filter id="curtain" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter>
+    <linearGradient id="keycap-plastic" x2="0%" y2="100%">
+      <stop offset="0" stop-color="#fff9e9"/>
+      <stop offset="1" stop-color="#eee3cd"/>
+    </linearGradient>
+    <g id="key-a" font-family="Arial, sans-serif">
+      <rect y="4" width="72" height="52" rx="5" fill="#a5906a"/>
+      <g transform="translate(0 3)">
+        <rect width="72" height="52" rx="5" fill="url(#keycap-plastic)" stroke="#9a8a6b"/>
+        <path d="M2 47 V6 Q2 2 6 2 H66" fill="none" stroke="#fffdf3" stroke-width="2"/>
+        <path d="M70 5 V46 Q70 50 66 50 H6" fill="none" stroke="#d0bd99" stroke-width="2"/>
+        <text x="36" y="28" font-size="22" font-weight="700" fill="#302c24" text-anchor="middle">A</text>
+        <text x="36" y="43" font-size="10" fill="#554a3a" text-anchor="middle">Автомат</text>
+      </g>
+    </g>
+    <g id="arrow">
+      <path d="M0 0 H84" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M82 -8 L96 0 L82 8Z" stroke="none"/>
+    </g>
+    <!-- 1. Стартовые карточки: те же рисунки под размытием, кнопки нейтральные. -->
+    <g id="anya-curtain">
+      <g clip-path="url(#clipL)">
+        <rect x="120" y="76" width="220" height="320" fill="#767676"/>
+        <g>
     <rect x="120" y="76" width="220" height="320" fill="#767676"/>
     <g transform="translate(120 76)" filter="url(#blur)">
       <path d="M-14 13 L122 28 L103 171 L-14 159Z" fill="#BCBCBC"/>
@@ -64,6 +69,7 @@
       <ellipse cx="170" cy="215" rx="19" ry="4.5" fill="#3C3C3C" stroke="#EAEAEA" stroke-width="2"/>
       <path d="M165 206 C157 197 174 193 167 182 Q163 175 172 168 M177 203 Q185 197 180 191 Q176 185 183 180" fill="none" stroke="#EBEBEB" stroke-width="2.8" stroke-linecap="round"/>
     </g>
+        </g>
     <rect x="120" y="76" width="220" height="320" fill="url(#grain)" opacity=".75"/>
     <rect x="120" y="76" width="220" height="320" fill="url(#shade)"/>
     <rect x="132" y="85" width="46" height="3.5" rx="1.75" fill="#FFFFFF" opacity="0.95"/><rect x="182" y="85" width="46" height="3.5" rx="1.75" fill="#FFFFFF" opacity="0.5"/><rect x="232" y="85" width="46" height="3.5" rx="1.75" fill="#FFFFFF" opacity="0.5"/><rect x="282" y="85" width="46" height="3.5" rx="1.75" fill="#FFFFFF" opacity="0.5"/>
@@ -71,18 +77,19 @@
     <text x="136" y="378" font-size="12" fill="#FFFFFF" opacity="0.92">3 км · кофе и сигареты</text>
   </g>
   <rect x="120" y="76" width="220" height="320" rx="14" fill="none" stroke="#00000018"/>
-  
-    <circle cx="198" cy="436" r="22" fill="#E0457B" stroke="#E0457B"/>
-    <path d="M190 428 l16 16 M206 428 l-16 16" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
-    <g opacity="0.35">
-      <circle class="like-ring" cx="262" cy="436" r="22" fill="none"/>
-      <text class="like-icon" x="262" y="443" font-size="20" text-anchor="middle">♥</text>
+      <g transform="translate(-440 0)">
+    <circle class="reject" cx="638" cy="436" r="22" fill="none"/>
+    <path class="reject" d="M630 428 l16 16 M646 428 l-16 16" stroke-width="2.8" stroke-linecap="round"/>
+    <g opacity="1">
+      <circle class="like-ring" cx="702" cy="436" r="22" fill="none"/>
+      <path class="like-icon" transform="translate(702 436) scale(0.9)" d="M0 8.5 C-1 7.5 -10 2 -10 -3.2 C-10 -6.6 -7.5 -8.8 -4.9 -8.8 C-2.8 -8.8 -1 -7.6 0 -5.8 C1 -7.6 2.8 -8.8 4.9 -8.8 C7.5 -8.8 10 -6.6 10 -3.2 C10 2 1 7.5 0 8.5Z"/>
     </g>
-  
-  <rect class="panel" x="460" y="20" width="420" height="458" rx="12" fill="none"/>
-  <text class="heading" x="670" y="54" font-size="18" font-weight="700" text-anchor="middle">Высокий скор</text>
-  <g clip-path="url(#clipR)">
-    <!-- 2. Лиза за карточным столом. Два ружья прислонены к стене. -->
+      </g>
+    </g>
+    <g id="liza-curtain">
+      <g clip-path="url(#clipR)">
+        <rect x="560" y="76" width="220" height="320" fill="#A5A5A5"/>
+        <g filter="url(#curtain)">
     <g transform="translate(560 76)">
       <rect width="220" height="320" fill="#A5A5A5"/>
       <path d="M0 22 H72 L125 214 H0Z" fill="#C3C3C3"/>
@@ -122,6 +129,7 @@
       <path d="M127 247 L132 250 L129 254 L124 251Z M150 251 C146 247 143 250 147 253 L153 256 C157 252 154 249 150 251Z" fill="#404040"/>
       <rect width="220" height="320" fill="url(#grain)"/>
     </g>
+        </g>
     <rect x="560" y="76" width="220" height="320" fill="url(#shade)"/>
     <rect x="572" y="85" width="46" height="3.5" rx="1.75" fill="#FFFFFF" opacity="0.95"/><rect x="622" y="85" width="46" height="3.5" rx="1.75" fill="#FFFFFF" opacity="0.5"/><rect x="672" y="85" width="46" height="3.5" rx="1.75" fill="#FFFFFF" opacity="0.5"/><rect x="722" y="85" width="46" height="3.5" rx="1.75" fill="#FFFFFF" opacity="0.5"/>
     <text x="576" y="356" font-size="22" font-weight="700" fill="#FFFFFF">Лиза <tspan font-weight="400">25</tspan></text>
@@ -133,6 +141,96 @@
     <path class="reject" d="M630 428 l16 16 M646 428 l-16 16" stroke-width="2.8" stroke-linecap="round"/>
     <g opacity="1">
       <circle class="like-ring" cx="702" cy="436" r="22" fill="none"/>
-      <text class="like-icon" x="702" y="443" font-size="20" text-anchor="middle">♥</text>
+      <path class="like-icon" transform="translate(702 436) scale(0.9)" d="M0 8.5 C-1 7.5 -10 2 -10 -3.2 C-10 -6.6 -7.5 -8.8 -4.9 -8.8 C-2.8 -8.8 -1 -7.6 0 -5.8 C1 -7.6 2.8 -8.8 4.9 -8.8 C7.5 -8.8 10 -6.6 10 -3.2 C10 2 1 7.5 0 8.5Z"/>
     </g>
+    </g>
+    <!-- 2. Результат после A: исходные карточки без изменений. -->
+    <g id="anya-result">
+  <g clip-path="url(#clipL)">
+    <!-- 1. Аня у окна закусочной. Размытие сильнее размывает портрет, чем реквизит. -->
+    <rect x="120" y="76" width="220" height="320" fill="#767676"/>
+    <g transform="translate(120 76)" filter="url(#blur)">
+      <path d="M-14 13 L122 28 L103 171 L-14 159Z" fill="#BCBCBC"/>
+      <path d="M-10 160 L112 169 L128 24 M35 16 L23 160" fill="none" stroke="#454545" stroke-width="9"/>
+      <path d="M-8 188 Q22 163 63 174 L136 195 L137 243 H-8Z" fill="#4A4A4A"/>
+      <path d="M-13 270 C-3 217 16 174 61 158 C91 149 107 172 113 194 L135 266Z" fill="#2D2D2D"/>
+      <path d="M51 127 Q61 151 53 160 Q68 175 90 170 L97 151 L79 124Z" fill="#979797"/>
+      <path d="M69 64 C91 59 110 75 111 94 L111 106 Q114 113 121 118 Q123 123 113 125 C111 141 102 150 88 150 C68 151 51 135 42 111 C34 90 49 70 69 64Z" fill="#D4D4D4"/>
+      <path d="M50 67 C65 52 101 52 111 80 Q115 89 111 97 Q101 79 91 82 C85 102 73 104 72 120 Q72 136 58 144 C36 134 29 111 36 88 Q41 74 50 67Z" fill="#242424"/>
+      <path d="M87 114 q-8 -8 -11 0 q-1 7 7 10 M102 109 l7 1 M106 133 l5 1" fill="none" stroke="#5E5E5E" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(120 76)" filter="url(#blur-props)">
+      <path d="M-8 233 Q89 207 228 218 V280 H-8Z" fill="#4C4C4C"/>
+      <path d="M-8 231 Q89 205 228 216 V265 Q127 280 -8 267Z" fill="url(#checks)"/>
+      <path d="M-8 267 Q127 280 228 265 V326 H-8Z" fill="#444444"/>
+      <path d="M49 175 C58 190 72 206 88 210 Q99 209 109 184 L123 149 L141 157 C138 182 127 218 113 230 C98 243 65 228 43 208Z" fill="#3C3C3C"/>
+      <path d="M123 151 Q121 142 126 133 L131 125 Q134 122 136 126 L132 134 L143 127 Q147 125 148 129 L139 138 Q150 135 149 140 L141 146 Q137 150 138 157Z" fill="#CACACA"/>
+      <path d="M140 135 L168 121" fill="none" stroke="#F0F0F0" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M165 122 l4 -2" stroke="#292929" stroke-width="3" stroke-linecap="round"/>
+      <path d="M170 114 Q179 109 174 103 Q169 96 177 90" fill="none" stroke="#D6D6D6" stroke-width="2.3" stroke-linecap="round"/>
+      <ellipse cx="170" cy="238" rx="28" ry="5" fill="#D5D5D5"/>
+      <path d="M183 218 C206 212 204 232 183 232" fill="none" stroke="#ECECEC" stroke-width="4"/>
+      <path d="M151 215 H189 C188 230 183 237 171 237 Q153 237 151 215Z" fill="#EAEAEA"/>
+      <ellipse cx="170" cy="215" rx="19" ry="4.5" fill="#3C3C3C" stroke="#EAEAEA" stroke-width="2"/>
+      <path d="M165 206 C157 197 174 193 167 182 Q163 175 172 168 M177 203 Q185 197 180 191 Q176 185 183 180" fill="none" stroke="#EBEBEB" stroke-width="2.8" stroke-linecap="round"/>
+    </g>
+    <rect x="120" y="76" width="220" height="320" fill="url(#grain)" opacity=".75"/>
+    <rect x="120" y="76" width="220" height="320" fill="url(#shade)"/>
+    <rect x="132" y="85" width="46" height="3.5" rx="1.75" fill="#FFFFFF" opacity="0.95"/><rect x="182" y="85" width="46" height="3.5" rx="1.75" fill="#FFFFFF" opacity="0.5"/><rect x="232" y="85" width="46" height="3.5" rx="1.75" fill="#FFFFFF" opacity="0.5"/><rect x="282" y="85" width="46" height="3.5" rx="1.75" fill="#FFFFFF" opacity="0.5"/>
+    <text x="136" y="356" font-size="22" font-weight="700" fill="#FFFFFF">Аня <tspan font-weight="400">27</tspan></text>
+    <text x="136" y="378" font-size="12" fill="#FFFFFF" opacity="0.92">3 км · кофе и сигареты</text>
+  </g>
+  <rect x="120" y="76" width="220" height="320" rx="14" fill="none" stroke="#00000018"/>
+  
+    <circle cx="198" cy="436" r="22" fill="#E0457B" stroke="#E0457B"/>
+    <path d="M190 428 l16 16 M206 428 l-16 16" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+    <g opacity="0.35">
+      <circle class="like-ring" cx="262" cy="436" r="22" fill="none"/>
+      <path class="like-icon" transform="translate(262 436) scale(0.9)" d="M0 8.5 C-1 7.5 -10 2 -10 -3.2 C-10 -6.6 -7.5 -8.8 -4.9 -8.8 C-2.8 -8.8 -1 -7.6 0 -5.8 C1 -7.6 2.8 -8.8 4.9 -8.8 C7.5 -8.8 10 -6.6 10 -3.2 C10 2 1 7.5 0 8.5Z"/>
+    </g>
+    </g>
+    <!-- Под размытием A лайкает, не открывая фото: та же закрытая карточка,
+         ♥ нажат моделью -->
+    <g id="liza-result">
+      <use href="#liza-curtain"/>
+      <circle cx="702" cy="436" r="22" fill="#27834B" stroke="#27834B"/>
+      <path fill="#FFFFFF" transform="translate(702 436) scale(0.9)" d="M0 8.5 C-1 7.5 -10 2 -10 -3.2 C-10 -6.6 -7.5 -8.8 -4.9 -8.8 C-2.8 -8.8 -1 -7.6 0 -5.8 C1 -7.6 2.8 -8.8 4.9 -8.8 C7.5 -8.8 10 -6.6 10 -3.2 C10 2 1 7.5 0 8.5Z"/>
+    </g>
+  </defs>
+  <style>
+    .panel { stroke: #C8D0D8; }
+    .heading { fill: #24292F; }
+    .reject { stroke: #C83263; }
+    .like-ring { stroke: #27834B; }
+    .note { fill: #57606A; }
+    .arrow { stroke: #8C959F; fill: #8C959F; }
+    .like-icon { fill: #27834B; }
+    @media (prefers-color-scheme: dark) {
+      .panel { stroke: #3D444D; }
+      .heading { fill: #E6EDF3; }
+      .reject { stroke: #FF779F; }
+      .like-ring { stroke: #64CD84; }
+      .like-icon { fill: #64CD84; }
+      .note { fill: #9198A1; }
+      .arrow { stroke: #6E7681; fill: #6E7681; }
+    }
+  </style>
+
+  <!-- 3. Низкий скор: размытие → press A → дизлайк. -->
+  <text class="heading" x="12" y="20" font-size="16" font-weight="700">Анкета с низким скором дизлайкается</text>
+  <rect class="panel" x="10" y="32" width="435" height="274" rx="12" fill="none"/>
+  <use href="#anya-curtain" transform="translate(28 48) scale(.64) translate(-120 -76)"/>
+  <text class="heading" x="227.5" y="110" font-size="15" font-weight="700" text-anchor="middle">press A</text>
+  <use href="#key-a" transform="translate(191.5 120)"/>
+  <use class="arrow" href="#arrow" transform="translate(179.5 196)"/>
+  <use href="#anya-result" transform="translate(286.2 48) scale(.64) translate(-120 -76)"/>
+
+  <!-- 4. Высокий скор: размытие → press A → лайк, фото так и не открылось. -->
+  <text class="heading" x="457" y="20" font-size="16" font-weight="700">Анкета с высоким скором лайкается</text>
+  <rect class="panel" x="455" y="32" width="435" height="274" rx="12" fill="none"/>
+  <use href="#liza-curtain" transform="translate(473 48) scale(.64) translate(-560 -76)"/>
+  <text class="heading" x="672.5" y="110" font-size="15" font-weight="700" text-anchor="middle">press A</text>
+  <use href="#key-a" transform="translate(636.5 120)"/>
+  <use class="arrow" href="#arrow" transform="translate(624.5 196)"/>
+  <use href="#liza-result" transform="translate(731.2 48) scale(.64) translate(-560 -76)"/>
 </svg>
