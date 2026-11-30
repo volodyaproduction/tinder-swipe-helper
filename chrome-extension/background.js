@@ -13,7 +13,7 @@ const SCORE_TIMEOUT_MS = 30000; // зависший запрос не держи
 const HEALTH_TIMEOUT_MS = 1500;
 const QUEUE_KEY = 'queue';
 const FAILED_KEY = 'failed'; // записи, которые сервер отверг (4xx)
-const LAST_SAVED_KEY = 'last_saved'; // итог последнего свайпа для плашки
+const LAST_SAVED_KEY = 'last_saved'; // последний свайп для тоста на вкладке
 const RETRY_ALARM = 'flush-queue';
 const RETRY_PERIOD_MINUTES = 0.5; // минимум, который разрешает Chrome
 
@@ -36,16 +36,15 @@ const peek = async () => {
 const drop = (record) =>
   mutate(QUEUE_KEY, (queue) => queue.filter((r) => r.id !== record.id));
 
-// 3. Итог сохранения для плашки на вкладке: то же, что сервер печатает
-//    в консоль. Повторная доставка (duplicate) итог не меняет
+// 3. Сохранённый свайп для тоста на вкладке: вкладка следит за ключом
+//    в storage. Повторная доставка (duplicate) тост не показывает
 const rememberSaved = async (record, saved) => {
   if (!saved.folder) return;
   await chrome.storage.local.set({
     [LAST_SAVED_KEY]: {
       ts: record.ts,
       action: record.action,
-      ...record.behavior,
-      ...saved,
+      folder: saved.folder,
     },
   });
 };
@@ -84,7 +83,8 @@ const flush = async () => {
 };
 
 // 5. Состояние сервера: значок расширения (OK / число свайпов в очереди)
-//    и ответ вкладке для плашки. Ожил сервер — сразу досылаем очередь
+//    и ответ вкладке для оранжевой полосы. Ожил сервер — сразу досылаем
+//    очередь
 const checkServer = async () => {
   let serverUp;
   try {
@@ -95,8 +95,8 @@ const checkServer = async () => {
   }
   if (serverUp) flush();
   await storageChain;
-  const stored = await chrome.storage.local.get([QUEUE_KEY, LAST_SAVED_KEY]);
-  const queued = stored[QUEUE_KEY]?.length ?? 0;
+  const queued =
+    (await chrome.storage.local.get(QUEUE_KEY))[QUEUE_KEY]?.length ?? 0;
   await chrome.action.setBadgeText({
     text: serverUp ? 'OK' : String(queued || 'OFF'),
   });
@@ -108,7 +108,7 @@ const checkServer = async () => {
       ? 'Сервер работает, свайпы сохраняются'
       : `Сервер не запущен, в очереди: ${queued}`,
   });
-  return { serverUp, queued, lastSaved: stored[LAST_SAVED_KEY] };
+  return { serverUp, queued };
 };
 
 // 6. Скор анкеты для режимов фильтра и автомата; null — сервер или

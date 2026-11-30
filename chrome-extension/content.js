@@ -167,16 +167,24 @@ const showBanner = (id, text, background) => {
 
 const hideBanner = (id) => document.getElementById(id)?.remove();
 
-// 6. Зелёная плашка справа по центру, пока всё работает: итог
-//    последнего сохранённого свайпа, как в консоли сервера
-const PROFILE_LABELS = { true: 'да', false: 'нет', null: '?' };
+// 6. Тост справа по центру, под кнопками режимов: сервер сохранил
+//    свайп — «время · анкета · действие», плавно появляется и гаснет.
+//    Новый свайп заменяет текст и перезапускает таймер
+const LAST_SAVED_KEY = 'last_saved'; // пишет background.js
+const TOAST_SHOW_MS = 1500;
+const TOAST_COLORS = {
+  like: 'rgba(26, 127, 55, 0.9)',
+  superlike: 'rgba(26, 127, 55, 0.9)',
+  pass: 'rgba(80, 80, 80, 0.9)',
+};
+let toastTimer;
 
-const showSaved = (last) => {
-  let corner = document.getElementById(SAVED_ID);
-  if (!corner) {
-    corner = document.createElement('div');
-    corner.id = SAVED_ID;
-    Object.assign(corner.style, {
+const showToast = (saved) => {
+  let toast = document.getElementById(SAVED_ID);
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = SAVED_ID;
+    Object.assign(toast.style, {
       position: 'fixed',
       right: '16px',
       top: 'calc(50% + 6px)', // справа по центру, под кнопками режимов
@@ -185,26 +193,30 @@ const showSaved = (last) => {
       zIndex: '2147483646',
       padding: '8px 12px',
       borderRadius: '8px',
-      background: 'rgba(26, 127, 55, 0.9)',
       color: '#fff',
       font: '16px sans-serif',
-      whiteSpace: 'pre-line', // \n в тексте — перенос строки
-      pointerEvents: 'none', // клики проходят сквозь плашку
+      opacity: '0',
+      transition: 'opacity 0.3s',
+      pointerEvents: 'none', // клики проходят сквозь тост
     });
-    document.documentElement.append(corner);
+    document.documentElement.append(toast);
+    // Браузер фиксирует opacity 0 до показа, иначе первый тост без плавности
+    toast.getBoundingClientRect();
   }
-  // Каждый пункт с новой строки
-  corner.textContent = last
-    ? [
-      `✓ ${new Date(last.ts).toLocaleTimeString('ru')}`,
-      `${last.folder} ${last.action}`,
-      `фото ${last.photos_ok}/${last.photos_total}`,
-      `${((last.view_ms ?? 0) / 1000).toFixed(1)} с`,
-      `долистал ${last.photos_viewed ?? '?'}/${last.photos_total}`,
-      `профиль: ${PROFILE_LABELS[last.profile_opened ?? null]}`,
-    ].join('\n')
-    : '✓ Сервер работает';
+  const time = new Date(saved.ts).toLocaleTimeString('ru');
+  toast.textContent = `${time} · ${saved.folder} ${saved.action}`;
+  toast.style.background = TOAST_COLORS[saved.action] ?? TOAST_COLORS.pass;
+  toast.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.style.opacity = '0';
+  }, TOAST_SHOW_MS);
 };
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  const saved = changes[LAST_SAVED_KEY]?.newValue;
+  if (area === 'local' && saved) showToast(saved);
+});
 
 function showDisconnected() {
   clearInterval(statusTimer);
@@ -221,13 +233,10 @@ function showDisconnected() {
 const checkStatus = async () => {
   if (!chrome.runtime?.id) return showDisconnected();
   try {
-    const { serverUp, queued, lastSaved } = await chrome.runtime.sendMessage({
+    const { serverUp, queued } = await chrome.runtime.sendMessage({
       type: 'ping',
     });
-    if (serverUp) {
-      hideBanner(SERVER_DOWN_ID);
-      return showSaved(lastSaved);
-    }
+    if (serverUp) return hideBanner(SERVER_DOWN_ID);
     hideBanner(SAVED_ID);
     showBanner(
       SERVER_DOWN_ID,

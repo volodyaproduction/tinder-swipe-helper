@@ -118,12 +118,8 @@ async def swipe(record: SwipeRecord) -> dict:
         f", профиль: {PROFILE_LABELS[behavior.get('profile_opened')]}"
         + (f", скор {score * 100:.2f} %" if score is not None else "")
     )
-    # 3. Итог для плашки на вкладке Tinder
-    return {
-        "folder": folder,
-        "photos_ok": photos_ok,
-        "photos_total": len(photos),
-    }
+    # 3. Номер анкеты для тоста на вкладке Tinder
+    return {"folder": folder}
 
 
 if __name__ == "__main__":

@@ -36,7 +36,7 @@ const SCORE_STATUS_MS = 500; // готова ли оценка анкеты на
 const SCORING = 'считаю оценку'; // статус с колёсиком
 const READY = 'оценка готова';
 const SPIN_STYLE_ID = 'swipe-logger-spin';
-const PANEL_WIDTH = '200px'; // как у зелёной плашки под панелью
+const PANEL_WIDTH = '200px'; // как у тоста под панелью
 const PREVIOUS_SCORE_MS = 2500; // сколько виден скор прошлой анкеты
 const CURTAIN_KEY = 'KeyS'; // шторка: фото скрыты, пока не нажал F или A
 const CURTAIN_STORAGE_KEY = 'curtain'; // вкл/выкл, chrome.storage.local
@@ -265,7 +265,7 @@ function status() {
   return scores.has(userId) ? SCORING : 'нет оценки';
 }
 
-// 9. Панель справа по центру, над зелёной плашкой: состояние, кнопки
+// 9. Панель справа по центру, над тостом: состояние, кнопки
 //    режимов и шторки
 const spinner = () => {
   if (!document.getElementById(SPIN_STYLE_ID)) {
@@ -294,7 +294,7 @@ const createPanel = () => {
   Object.assign(panel.style, {
     position: 'fixed',
     right: '16px',
-    top: '50%', // справа по центру, над зелёной плашкой
+    top: '50%', // справа по центру, над тостом
     transform: 'translateY(calc(-100% - 6px))',
     zIndex: '2147483646',
     display: 'flex',
