@@ -85,7 +85,7 @@ pip install -r server/requirements.txt
 2. **Сервер** — в отдельном терминале из корня проекта, держи запущенным:
 
 ```bash
-source .venv/bin/activate && cd server && python main.py
+source .venv/bin/activate && python server/main.py
 ```
 
 3. **Расширение**: `chrome://extensions` → «Режим разработчика» → «Загрузить распакованное» → папка `chrome-extension`.
@@ -93,12 +93,12 @@ source .venv/bin/activate && cd server && python main.py
 5. **Обучение** — во втором терминале из корня проекта (первый запуск скачает SigLIP, ~1,4 ГБ). Обучает profile-only, photo-only и model-1 и обновляет метрики и графики этого README.
 
 ```bash
-source .venv/bin/activate && cd training && python train.py
+source .venv/bin/activate && python training/train.py
 ```
 
-6. **Перезапусти сервер** `Ctrl+C` + `python main.py` — заработают кнопки `F` и `A`.
+6. **Перезапусти сервер** `Ctrl+C` + `python server/main.py` — заработают кнопки `F` и `A`.
 
-**Переобучение** на новых свайпах — `python train.py` в терминале обучения, затем перезапуск сервера. Подробнее — [training](training/README.md).
+**Переобучение** на новых свайпах — `python training/train.py` в терминале обучения, затем перезапуск сервера. Подробнее — [training](training/README.md).
 
 Новая версия модели — одна строка в [`training/versions.py`](training/versions.py), рабочая — `WORKING` там же.
 

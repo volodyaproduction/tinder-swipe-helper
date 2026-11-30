@@ -10,12 +10,12 @@ python3 -m venv .venv && .venv/bin/pip install -r server/requirements.txt
 ```
 Дальше каждый раз (после правок или переобучения модели — перезапустить):
 ```bash
-cd server && ../.venv/bin/python main.py
+.venv/bin/python server/main.py
 ```
 
 Для кнопок модели нужен `models/model-1/model.joblib` (не в git, собирается `training/train.py`). Без него сервер пишет свайпы, а `/score` отвечает 503: над кнопками «нет оценки», причина — в консоли при старте. Битые фото анкеты пропускаются, запрос скора обрывается через 30 с.
 
-Порог: `TINDER_RECALL=R90` (по умолчанию) или `R80` в `server/.env` (образец — `.env.example`) или при запуске: `TINDER_RECALL=R80 ../.venv/bin/python main.py` — заданное при запуске важнее. R80 показал бы ~19 % ленты вместо ~26 %, но терял вдвое больше лайков.
+Порог: `TINDER_RECALL=R90` (по умолчанию) или `R80` в `server/.env` (образец — `.env.example`) или при запуске: `TINDER_RECALL=R80 .venv/bin/python server/main.py` — заданное при запуске важнее. R80 показал бы ~19 % ленты вместо ~26 %, но терял вдвое больше лайков.
 
 ## Данные
 
@@ -45,9 +45,9 @@ cd server && ../.venv/bin/python main.py
 Через [Pillow](https://pillow.readthedocs.io/) (аналог `sharp` из Node.js): не больше 2048 px по длинной стороне, JPEG q85, ~340 КБ вместо ~1,3 МБ (`PHOTO_MAX_SIDE`, `PHOTO_QUALITY` в `storage.py`). Модель от этого не теряет: на ~1900 анкетах метрики в пределах шума вплоть до 1280 px / q80. Как есть сохраняются: не-JPEG (PNG — чтобы не потерять прозрачность), уже сжатые нами фото (по таблицам квантования JPEG), фото, которые пережатие облегчает меньше чем на 10 %, и битые. Из MPO (JPEG с несколькими кадрами) остаётся первый кадр.
 
 Старые фото сжимает `recompress.py`: пишет копию журнала в `data_compressed/`, оригиналы не трогает, повторный запуск докопирует только новое. Переход:
-1. `cd server && ../.venv/bin/python recompress.py`, проверить `data_compressed/`;
+1. `.venv/bin/python server/recompress.py`, проверить `data_compressed/`;
 2. остановить сервер, запустить скрипт ещё раз (доберёт свежие свайпы);
-3. из корня проекта: `mv data data_original && mv data_compressed data`, запустить сервер;
+3. `mv data data_original && mv data_compressed data`, запустить сервер;
 4. переобучить модель, убедиться, что всё в порядке, удалить `data_original/`.
 
 ## Отладка
