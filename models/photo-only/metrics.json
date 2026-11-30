@@ -1,7 +1,7 @@
 {
   "version": "photo-only",
   "description": "Только фото: LogReg на среднем эмбеддинге SigLIP 2 всех фото анкеты, без признаков анкеты",
-  "date": "2026-11-30T15:48:39",
+  "date": "2026-11-30T16:09:46",
   "dataset": {
     "swipes": 1978,
     "likes": 76,
@@ -78,7 +78,7 @@
     "R90": 0.3663787066936493,
     "R80": 0.45789268612861633
   },
-  "noise_hits": null,
+  "noise_level": null,
   "params": {
     "cv": "5 фолдов × 5 повторов",
     "catboost": null,

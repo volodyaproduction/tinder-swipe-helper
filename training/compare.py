@@ -139,7 +139,7 @@ def write_summary() -> str:
         working = next((i for i in infos if i['version'] == WORKING), {})
         write_importance_svg(
             source=IMPORTANCE_CSV, output=IMPORTANCE_SVG,
-            hits=working.get('noise_hits'),
+            noise=working.get('noise_level'),
             top_values=working.get('features', {}).get('top_values', {}))
     else:
         IMPORTANCE_SVG.unlink(missing_ok=True)

@@ -1,7 +1,7 @@
 {
   "version": "model-1",
   "description": "profile-only + фото-вероятность от LogReg из photo-only, стекинг в CatBoost",
-  "date": "2026-11-30T15:48:48",
+  "date": "2026-11-30T16:09:54",
   "dataset": {
     "swipes": 1978,
     "likes": 76,
@@ -127,33 +127,7 @@
     "R90": 0.11276030073166936,
     "R80": 0.19410243390849297
   },
-  "noise_hits": {
-    "bio_len": 0.8,
-    "n_photos": 0.2,
-    "n_descriptors": 0.0,
-    "n_prompts": 0.0,
-    "has_job": 0.0,
-    "has_school": 0.0,
-    "verified": 0.0,
-    "height": 0.0,
-    "distance_mi": 0.0,
-    "age": 0.0,
-    "intent": 0.0,
-    "smoking": 0.0,
-    "education": 0.2,
-    "workout": 0.0,
-    "pets": 0.0,
-    "love_style": 0.0,
-    "zodiac": 0.0,
-    "communication": 0.0,
-    "drinking": 0.0,
-    "family_plans": 0.0,
-    "social_media": 0.0,
-    "languages": 0.0,
-    "interests": 1.0,
-    "orientation": 0.0,
-    "photo_proba": 1.0
-  },
+  "noise_level": 4.69,
   "params": {
     "cv": "5 фолдов × 5 повторов",
     "catboost": {

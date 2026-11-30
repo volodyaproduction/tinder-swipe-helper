@@ -8,7 +8,6 @@ from pathlib import Path
 from features import CAT_FEATURES, TEXT_FEATURES
 
 TOP = 15  # отдельные столбцы; остальные признаки — одной строкой
-HITS = 0.5  # выше пунктира — признак сильнее шума в большинстве прогонов
 CAPTION_LINE = 3  # значений набора в первой строке подписи
 YES_NO = 'да / нет'
 # Признак → подпись и примеры ответов (у категориальных и да / нет). У
@@ -71,7 +70,7 @@ STYLE = """  <style>
     .tick { fill: var(--muted); font-size: 13px; }
     .value { font-size: 14px; font-variant-numeric: tabular-nums; }
     .grid { stroke: var(--grid); }
-    .noise { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .threshold { stroke: var(--muted); stroke-dasharray: 6 4; }
     .numeric { fill: var(--numeric); }
     .category { fill: var(--category); }
     .other { fill: var(--other); }
@@ -101,27 +100,22 @@ def _examples(name: str, top_values: dict[str, list[str]]) -> list[str]:
 
 
 def write_importance_svg(source: Path, output: Path,
-                         hits: dict[str, float] | None = None,
+                         noise: float | None = None,
                          top_values: dict[str, list[str]] | None = None
                          ) -> None:
     """Топ-15 признаков CatBoost по важности, хвост — строкой «Остальные».
 
-    hits — доля прогонов, где признак сильнее шума (importance_noise.py).
-    Признаки сильнее шума идут первыми, под ними пунктир; внутри групп —
-    по важности. top_values — частые значения наборов для подписей.
+    noise — уровень шума (importance_noise.py): пунктир под последним
+    признаком важнее него. top_values — частые значения наборов для
+    подписей.
 
     Цвет — тип признака: численные (в том числе да / нет) синие,
     категориальные и наборы значений (языки, интересы) оранжевые."""
-    # 1. Сначала признаки сильнее шума, внутри групп — по важности; топ
-    # отдельными столбцами, хвост суммой
-    def beats_noise(name: str) -> bool:
-        return hits is not None and hits.get(name, 0) > HITS
-
+    # 1. Важности по убыванию: топ отдельными столбцами, хвост суммой
     with source.open(encoding='utf-8') as f:
         rows = sorted(((r['Feature Id'], float(r['Importances']))
                        for r in csv.DictReader(f)),
-                      key=lambda row: (beats_noise(row[0]), row[1]),
-                      reverse=True)
+                      key=lambda row: row[1], reverse=True)
     bars = [(LABELS.get(name, (name, ''))[0],
              _examples(name, top_values or {}), value, _kind(name),
              name == 'photo_proba') for name, value in rows[:TOP]]
@@ -167,19 +161,21 @@ def write_importance_svg(source: Path, output: Path,
                          f'{escape(example)}</text>')
         description.append(f'{label}: {_percent(value)}.')
 
-    # 4. Пунктир под признаками сильнее шума. Нет таких или все такие —
-    # без пунктира; больше TOP — пунктир перед «Остальными»
-    above = sum(beats_noise(name) for name, _ in rows)
-    if hits is not None and 0 < above < len(rows):
+    # 4. Пунктир под последним признаком важнее шума; все выше или все
+    # ниже — без пунктира, граница в хвосте — перед «Остальными»
+    above = (sum(value > noise for _, value in rows) if noise is not None
+             else 0)
+    if 0 < above < len(rows):
         row = min(above, TOP)
         y = TOP_Y + ROW * row + (OTHER_GAP / 2 if row == TOP else 0)
         lines += [
-            (f'  <path class="noise" d="M{PLOT_X - 270} {y:.0f}'
+            (f'  <path class="threshold" d="M{PLOT_X - 270} {y:.0f}'
              f'H{PLOT_X + PLOT_WIDTH}"/>'),
             (f'  <text x="{PLOT_X + PLOT_WIDTH}" y="{y - 6:.0f}" '
-             f'text-anchor="end" class="caption">граница шума</text>'),
+             f'text-anchor="end" class="caption">'
+             f'уровень шума {_percent(noise)}</text>'),
         ]
-        description.append(f'Сильнее шума признаков: {above}.')
+        description.append(f'Уровень шума: {_percent(noise)}.')
 
     # 5. Легенда и сборка файла
     legend_y = bottom + 30
