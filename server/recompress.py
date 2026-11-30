@@ -6,14 +6,14 @@
 Повторный запуск докопирует только то, чего в копии ещё нет. Порядок:
 запустить, проверить копию, остановить сервер, запустить ещё раз (доберёт
 свежие свайпы), поменять папки местами.
-Запуск: cd server && ../.venv/bin/python server_recompress.py
+Запуск: cd server && ../.venv/bin/python recompress.py
 """
 
 import shutil
 
 from tqdm import tqdm
 
-from server_storage import DATA_DIR, compress_photo
+from storage import DATA_DIR, compress_photo
 
 TARGET_DIR = DATA_DIR.with_name("data_compressed")
 PHOTO_SUFFIXES = {".jpg", ".jpeg"}

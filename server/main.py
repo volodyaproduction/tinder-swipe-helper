@@ -1,6 +1,6 @@
 """HTTP-сервер: принимает свайпы от расширения и сохраняет их локально.
 
-Запуск: cd server && ../.venv/bin/python server_main.py
+Запуск: cd server && ../.venv/bin/python main.py
 """
 
 from contextlib import asynccontextmanager
@@ -13,8 +13,8 @@ import uvicorn
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from server_scoring import MODEL_VERSION, RECALL, Scorer
-from server_storage import SwipeStore
+from scoring import MODEL_VERSION, RECALL, Scorer
+from storage import SwipeStore
 
 HOST = "127.0.0.1"
 PORT = 8765
@@ -23,7 +23,7 @@ PROFILE_LABELS = {True: "да", False: "нет", None: "?"}
 
 
 class SwipeRecord(BaseModel):
-    """Запись, которую собирает extension_content.js."""
+    """Запись, которую собирает content.js."""
 
     id: str  # uuid свайпа: по нему отсеиваются повторные доставки
     ts: str

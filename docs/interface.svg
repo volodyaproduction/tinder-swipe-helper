@@ -114,7 +114,7 @@
   <circle cx="590" cy="37" r="5" fill="#5FB55A"/>
   <text x="710" y="41" font-size="11" fill="#A8A59D" text-anchor="middle">server — 127.0.0.1:8765</text>
   <g font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10.5" fill="#D8D6CF">
-    <text x="556" y="78"><tspan fill="#7FC27A">$</tspan> python server_main.py</text>
+    <text x="556" y="78"><tspan fill="#7FC27A">$</tspan> python main.py</text>
     <text x="556" y="100" fill="#E8C770">Модель model-1, порог R90: 11.37 %</text>
     <text x="556" y="116">Сервер работает: http://127.0.0.1:8765</text>
     <text x="556" y="144">02:47:58 EVN 02127  pass [модель]</text>

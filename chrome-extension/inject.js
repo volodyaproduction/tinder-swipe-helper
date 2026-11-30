@@ -1,5 +1,5 @@
 // Работает в контексте страницы tinder.com (MAIN world): оборачивает
-// window.fetch и пересылает в extension_content.js анкеты из ленты и
+// window.fetch и пересылает в content.js анкеты из ленты и
 // свайпы, которые Tinder реально принял.
 (() => {
   // 1. Настройки

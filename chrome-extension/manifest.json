@@ -9,18 +9,18 @@
     "default_title": "Tinder Swipe Logger"
   },
   "background": {
-    "service_worker": "extension_background.js"
+    "service_worker": "background.js"
   },
   "content_scripts": [
     {
       "matches": ["https://tinder.com/*"],
-      "js": ["extension_inject.js"],
+      "js": ["inject.js"],
       "world": "MAIN",
       "run_at": "document_start"
     },
     {
       "matches": ["https://tinder.com/*"],
-      "js": ["extension_content.js", "extension_autoswipe.js"],
+      "js": ["content.js", "autoswipe.js"],
       "run_at": "document_start"
     }
   ]

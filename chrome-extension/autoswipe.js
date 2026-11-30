@@ -6,7 +6,7 @@
 // модель учится видеть свои ошибки.
 // «Автомат» (A): модель сама ставит лайк сильной или ✕ слабой.
 // «Шторка» (S): фото анкет скрыты, пока модель не решит, что решать тебе.
-// Берёт recsCache и photoOwners из extension_content.js.
+// Берёт recsCache и photoOwners из content.js.
 
 // 1. Настройки
 const SCORED_SOURCE_RE = /^\/v2\/(recs|explore)\//; // лента и Explore

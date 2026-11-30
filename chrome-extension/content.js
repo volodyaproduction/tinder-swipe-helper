@@ -1,6 +1,6 @@
 // Мост между страницей и background: хранит анкеты из ленты, следит за
 // поведением на текущей карточке и при свайпе собирает полную запись.
-// recsCache и photoOwners читает extension_autoswipe.js (у content scripts
+// recsCache и photoOwners читает autoswipe.js (у content scripts
 // общая область видимости), а он отдаёт сюда scoreRecs, takeInference и
 // notifySwipe.
 
@@ -61,7 +61,7 @@ const takeBehavior = (userId, page) => {
   return behavior;
 };
 
-// 4. Сообщения от extension_inject.js
+// 4. Сообщения от inject.js
 const handlers = {
   // 4.1. Новая пачка анкет: перезаписываем по _id (лента повторяется)
   recs: ({ source, recs }) => {
@@ -232,7 +232,7 @@ const checkStatus = async () => {
     showBanner(
       SERVER_DOWN_ID,
       `Сервер не запущен (127.0.0.1:8765) — свайпы ждут в очереди: ${queued}.`
-        + ' Запусти server_main.py',
+        + ' Запусти main.py',
       '#e67700',
     );
   } catch {
