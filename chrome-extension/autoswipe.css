@@ -1,0 +1,71 @@
+#swipe-logger-modes button {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #fff;
+  font: bold 16px sans-serif;
+  background: rgba(60, 60, 60, 0.9);
+}
+
+#swipe-logger-modes .swipe-logger-button-subtitle {
+  display: block;
+  font: 13px sans-serif;
+}
+
+#swipe-logger-modes .swipe-logger-keycap {
+  padding: 0;
+  border: none;
+  margin-bottom: 5px;
+  background: transparent;
+  text-align: left;
+}
+
+#swipe-logger-modes .swipe-logger-keycap-face {
+  display: grid;
+  grid-template-columns: 25px 1fr;
+  column-gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 8px 10px;
+  border: 1px solid #9a8a6b;
+  border-radius: 6px;
+  color: #302c24;
+  background: linear-gradient(#fff9e9, #eee3cd);
+  box-shadow: inset 2px 2px #fffdf3, inset -2px -2px #d0bd99,
+    0 5px #a5906a, 0 7px 5px #0006;
+  font: bold 15px/1.15 Arial, sans-serif;
+  pointer-events: none;
+  transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+}
+
+#swipe-logger-modes .swipe-logger-keycap kbd {
+  grid-row: span 2;
+  position: relative;
+  justify-self: center;
+  color: inherit;
+  font: bold 24px/1 Arial, sans-serif;
+}
+
+#swipe-logger-modes [aria-keyshortcuts="F"] kbd::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 2px;
+  border-radius: 1px;
+  background: #b5a17e;
+  box-shadow: 0 1px #fff9e9;
+}
+
+#swipe-logger-modes .swipe-logger-keycap .swipe-logger-button-subtitle {
+  color: #554a3a;
+  font: 12px/1.15 Arial, sans-serif;
+}
+
+#swipe-logger-modes .swipe-logger-keycap:is(:active, [data-pressed]) .swipe-logger-keycap-face {
+  transform: translateY(4px);
+  box-shadow: inset 2px 2px #fffdf3, inset -2px -2px #d0bd99,
+    0 1px #a5906a, 0 2px 2px #0006;
+  transition: none;
+}

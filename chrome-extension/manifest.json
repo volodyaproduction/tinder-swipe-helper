@@ -20,6 +20,7 @@
     },
     {
       "matches": ["https://tinder.com/*"],
+      "css": ["autoswipe.css"],
       "js": ["content.js", "autoswipe.js"],
       "run_at": "document_start"
     }

@@ -55,6 +55,7 @@ const scores = new Map(); // user_id → Promise<{ score, threshold, model }>
 const scored = new Map(); // user_id → готовый скор (для записи свайпа)
 const exploreDraws = new Map(); // user_id → отдать ли слабую анкету тебе
 const pressedMode = new Map(); // user_id → какую кнопку нажимали на анкете
+const modeButtons = new Map(); // код клавиши → кнопка на панели
 const modelPressed = new Map(); // user_id → когда модель нажала стрелку
 let userInputAt = 0; // когда ты сам нажал клавишу или кликнул
 let busy = false; // модель выполняет нажатие
@@ -318,30 +319,25 @@ const createPanel = () => {
   previous.style.display = 'none';
   previous.style.opacity = '0.7';
 
-  // Кнопка: название и подпись под ним
+  // 9.1.1. Общая разметка кнопок
   const makeButton = (title, subtitleText, hint, onClick) => {
     const button = document.createElement('button');
-    const subtitle = document.createElement('div');
+    const name = document.createElement('span');
+    name.textContent = title;
+    const subtitle = document.createElement('span');
     subtitle.textContent = subtitleText;
-    subtitle.style.font = '13px sans-serif';
-    button.append(title, subtitle);
+    subtitle.className = 'swipe-logger-button-subtitle';
+    button.append(name, subtitle);
+    button.type = 'button';
     button.title = hint;
     button.tabIndex = -1;
-    Object.assign(button.style, {
-      padding: '6px 10px',
-      border: 'none',
-      borderRadius: '8px',
-      cursor: 'pointer',
-      color: '#fff',
-      font: 'bold 16px sans-serif',
-      background: 'rgba(60, 60, 60, 0.9)',
-    });
     // Без фокуса: иначе Enter (суперлайк) нажал бы эту кнопку
     button.addEventListener('mousedown', (event) => event.preventDefault());
     button.addEventListener('click', onClick);
     return button;
   };
-  // Заголовок над кнопками режимов: шторка — не режим, она ниже
+
+  // 9.1.2. Кнопки режимов с буквами физических клавиш
   const modeTitle = document.createElement('div');
   modeTitle.textContent = 'Режим';
   Object.assign(modeTitle.style, {
@@ -350,17 +346,28 @@ const createPanel = () => {
     textAlign: 'center',
     marginBottom: '-4px',
   });
-  const buttons = Object.entries(MODE_KEYS).map(([code, name]) => makeButton(
-    `${MODE_LABELS[name]} · ${code.slice(3)}`,
-    MODE_SUBTITLES[name],
-    MODE_HINTS[name],
-    () => act(name),
-  ));
+  const buttons = Object.entries(MODE_KEYS).map(([code, name]) => {
+    const key = code.slice(3);
+    const button = makeButton(MODE_LABELS[name], MODE_SUBTITLES[name], MODE_HINTS[name], () => act(name));
+    button.className = 'swipe-logger-keycap';
+    button.setAttribute('aria-keyshortcuts', key);
+
+    const legend = document.createElement('kbd');
+    legend.textContent = key;
+    legend.setAttribute('aria-hidden', 'true');
+    const face = document.createElement('span');
+    face.className = 'swipe-logger-keycap-face';
+    face.append(legend, ...button.childNodes);
+    button.append(face);
+    modeButtons.set(code, button);
+    return button;
+  });
+
+  // 9.1.3. Шторка под кнопками режимов
   const curtainButton = makeButton(
-    '', // название с состоянием — в updateCurtainButton
-    'скрывает фото до F',
-    'Пока шторка включена, фото каждой анкеты размыты. F открывает '
-      + 'анкету, если решать тебе; слабую модель пропускает, не показав',
+    '', '', // название и подпись зависят от состояния шторки
+    'При включённой шторке фото размыты. По F видны анкеты с высоким шансом '
+      + 'лайка и изредка другие — для проверки модели.',
     toggleCurtain,
   );
   curtainButton.id = CURTAIN_BUTTON_ID;
@@ -419,8 +426,21 @@ document.addEventListener('keydown', (event) => {
   if (!event.isTrusted || event.repeat || event.ctrlKey || event.metaKey
     || event.altKey || target.isContentEditable
     || ['INPUT', 'TEXTAREA'].includes(target.tagName)) return;
-  if (MODE_KEYS[event.code]) act(MODE_KEYS[event.code]);
+  const mode = MODE_KEYS[event.code];
+  if (mode) {
+    modeButtons.get(event.code)?.setAttribute('data-pressed', '');
+    act(mode);
+  }
   if (event.code === CURTAIN_KEY) toggleCurtain();
+});
+
+// Отпускание ловим и при смене фокуса внутри страницы; при уходе с вкладки
+// keyup может не прийти вовсе.
+window.addEventListener('keyup', (event) => {
+  if (event.isTrusted) modeButtons.get(event.code)?.removeAttribute('data-pressed');
+}, true);
+window.addEventListener('blur', () => {
+  for (const button of modeButtons.values()) button.removeAttribute('data-pressed');
 });
 
 // 11. Шторка: фото анкет из ленты размыты, пока ты не нажал F (или A).
@@ -494,8 +514,12 @@ window.addEventListener('keyup', (event) => {
 function updateCurtainButton() {
   const button = document.getElementById(CURTAIN_BUTTON_ID);
   if (!button) return;
-  button.firstChild.textContent = `Шторка: ${curtain ? 'вкл' : 'выкл'}`
+  const [title, subtitle] = button.children;
+  title.textContent = `Шторка: ${curtain ? 'вкл' : 'выкл'}`
     + ` · ${CURTAIN_KEY.slice(3)}`;
+  subtitle.textContent = curtain
+    ? 'По F покажет фото анкет с высоким шансом лайка'
+    : 'Размывает фото в ленте';
   button.style.background = curtain
     ? 'rgba(26, 127, 55, 0.9)'
     : 'rgba(60, 60, 60, 0.9)';
