@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="750"
-     viewBox="0 0 900 750" role="img" aria-labelledby="title desc"
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="670"
+     viewBox="0 0 900 670" role="img" aria-labelledby="title desc"
      font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
   <title id="title">Важность признаков CatBoost</title>
-  <desc id="desc">Численные признаки показаны синим, категориальные и наборы значений — оранжевым. Оценка по фото: 67,59 %. Интересы: 10,52 %. Количество фото: 8,12 %. Длина описания: 6,77 %. Рост: 2,24 %. Возраст: 1,37 %. Расстояние: 1,00 %. Число характеристик анкеты: 0,97 %. Курение: 0,94 %. Число ответов на вопросы: 0,24 %. Языки: 0,17 %. Указана работа: 0,06 %. Фото подтверждено селфи: 0,02 %. Указано место учёбы: 0,00 %. Цель знакомства: 0,00 %. Остальные: 0,00 %. Уровень шума: 4,69 %.</desc>
+  <desc id="desc">Численные признаки показаны синим, категориальные и наборы значений — оранжевым. Оценка по фото: 67,59 %. Интересы: 10,52 %. Количество фото: 8,12 %. Длина описания: 6,77 %. Рост: 2,24 %. Возраст: 1,37 %. Расстояние: 1,00 %. Число характеристик анкеты: 0,97 %. Курение: 0,94 %. Число ответов на вопросы: 0,24 %. Языки: 0,17 %. Указана работа: 0,06 %. Фото подтверждено селфи: 0,02 %. Остальные: 0,00 %. Уровень шума: 4,69 %.</desc>
   <style>
     svg {
       --ink: #24292F;
@@ -33,21 +33,21 @@
     .category { fill: var(--category); }
     .other { fill: var(--other); }
   </style>
-  <path class="grid" d="M306.0 44V696"/>
+  <path class="grid" d="M306.0 44V616"/>
   <text x="306.0" y="30" text-anchor="middle" class="tick">0 %</text>
-  <path class="grid" d="M377.4 44V696"/>
+  <path class="grid" d="M377.4 44V616"/>
   <text x="377.4" y="30" text-anchor="middle" class="tick">10 %</text>
-  <path class="grid" d="M448.9 44V696"/>
+  <path class="grid" d="M448.9 44V616"/>
   <text x="448.9" y="30" text-anchor="middle" class="tick">20 %</text>
-  <path class="grid" d="M520.3 44V696"/>
+  <path class="grid" d="M520.3 44V616"/>
   <text x="520.3" y="30" text-anchor="middle" class="tick">30 %</text>
-  <path class="grid" d="M591.7 44V696"/>
+  <path class="grid" d="M591.7 44V616"/>
   <text x="591.7" y="30" text-anchor="middle" class="tick">40 %</text>
-  <path class="grid" d="M663.1 44V696"/>
+  <path class="grid" d="M663.1 44V616"/>
   <text x="663.1" y="30" text-anchor="middle" class="tick">50 %</text>
-  <path class="grid" d="M734.6 44V696"/>
+  <path class="grid" d="M734.6 44V616"/>
   <text x="734.6" y="30" text-anchor="middle" class="tick">60 %</text>
-  <path class="grid" d="M806.0 44V696"/>
+  <path class="grid" d="M806.0 44V616"/>
   <text x="806.0" y="30" text-anchor="middle" class="tick">70 %</text>
   <text x="290" y="69" text-anchor="end" class="strong">Оценка по фото</text>
   <rect class="numeric" x="306" y="53" width="482.8" height="22" rx="2"/>
@@ -95,22 +95,14 @@
   <rect class="numeric" x="306" y="533" width="0.1" height="22" rx="2"/>
   <text x="314.1" y="549" class="value">0,02 %</text>
   <text x="290" y="557" text-anchor="end" class="caption">да / нет</text>
-  <text x="290" y="581" text-anchor="end">Указано место учёбы</text>
-  <rect class="numeric" x="306" y="573" width="0.0" height="22" rx="2"/>
-  <text x="314.0" y="589" class="value">0,00 %</text>
-  <text x="290" y="597" text-anchor="end" class="caption">да / нет</text>
-  <text x="290" y="621" text-anchor="end">Цель знакомства</text>
-  <rect class="category" x="306" y="613" width="0.0" height="22" rx="2"/>
-  <text x="314.0" y="629" class="value">0,00 %</text>
-  <text x="290" y="637" text-anchor="end" class="caption">долгие отношения / пока не знаю / друзья / …</text>
-  <text x="290" y="673" text-anchor="end">Остальные</text>
-  <rect class="other" x="306" y="665" width="0.0" height="22" rx="2"/>
-  <text x="314.0" y="681" class="value">0,00 %</text>
-  <text x="290" y="689" text-anchor="end" class="caption">признаков: 10</text>
+  <text x="290" y="593" text-anchor="end">Остальные</text>
+  <rect class="other" x="306" y="585" width="0.0" height="22" rx="2"/>
+  <text x="314.0" y="601" class="value">0,00 %</text>
+  <text x="290" y="609" text-anchor="end" class="caption">признаков: 12</text>
   <path class="threshold" d="M36 204H806"/>
   <text x="806" y="198" text-anchor="end" class="caption">уровень шума 4,69 %</text>
-  <rect class="numeric" x="306" y="715" width="14" height="14" rx="2"/>
-  <text x="328" y="726" class="tick">Численные (в том числе да / нет)</text>
-  <rect class="category" x="576" y="715" width="14" height="14" rx="2"/>
-  <text x="598" y="726" class="tick">Категориальные и наборы</text>
+  <rect class="numeric" x="306" y="635" width="14" height="14" rx="2"/>
+  <text x="328" y="646" class="tick">Численные (в том числе да / нет)</text>
+  <rect class="category" x="576" y="635" width="14" height="14" rx="2"/>
+  <text x="598" y="646" class="tick">Категориальные и наборы</text>
 </svg>

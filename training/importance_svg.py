@@ -8,6 +8,7 @@ from pathlib import Path
 from features import CAT_FEATURES, TEXT_FEATURES
 
 TOP = 15  # отдельные столбцы; остальные признаки — одной строкой
+MIN_SHOWN = 0.01  # важность (%) ниже — без столбца, в «Остальных»
 CAPTION_LINE = 3  # значений набора в первой строке подписи
 YES_NO = 'да / нет'
 # Признак → подпись и примеры ответов (у категориальных и да / нет). У
@@ -111,15 +112,17 @@ def write_importance_svg(source: Path, output: Path,
 
     Цвет — тип признака: численные (в том числе да / нет) синие,
     категориальные и наборы значений (языки, интересы) оранжевые."""
-    # 1. Важности по убыванию: топ отдельными столбцами, хвост суммой
+    # 1. Важности по убыванию: топ без почти нулевых — отдельными
+    # столбцами, хвост суммой
     with source.open(encoding='utf-8') as f:
         rows = sorted(((r['Feature Id'], float(r['Importances']))
                        for r in csv.DictReader(f)),
                       key=lambda row: row[1], reverse=True)
+    shown = min(TOP, sum(value >= MIN_SHOWN for _, value in rows))
     bars = [(LABELS.get(name, (name, ''))[0],
              _examples(name, top_values or {}), value, _kind(name),
-             name == 'photo_proba') for name, value in rows[:TOP]]
-    rest = rows[TOP:]
+             name == 'photo_proba') for name, value in rows[:shown]]
+    rest = rows[shown:]
     if rest:
         bars.append(('Остальные', [f'признаков: {len(rest)}'],
                      sum(value for _, value in rest), 'other', False))
@@ -166,8 +169,8 @@ def write_importance_svg(source: Path, output: Path,
     above = (sum(value > noise for _, value in rows) if noise is not None
              else 0)
     if 0 < above < len(rows):
-        row = min(above, TOP)
-        y = TOP_Y + ROW * row + (OTHER_GAP / 2 if row == TOP else 0)
+        row = min(above, shown)
+        y = TOP_Y + ROW * row + (OTHER_GAP / 2 if row == shown else 0)
         lines += [
             (f'  <path class="threshold" d="M{PLOT_X - 270} {y:.0f}'
              f'H{PLOT_X + PLOT_WIDTH}"/>'),
