@@ -43,9 +43,12 @@ LABELS = {
     'interests': ('Интересы', ''),
     'orientation': ('Ориентация', ''),
 }
-# Геометрия: подписи справа до LABEL_X, столбцы от PLOT_X
+# Геометрия компьютера: подписи справа до LABEL_X, столбцы от PLOT_X
 WIDTH, LABEL_X, PLOT_X, PLOT_WIDTH = 900, 290, 306, 500
 TOP_Y, ROW, BAR, OTHER_GAP = 44, 40, 22, 12
+# Телефон: подпись и примеры над столбцом, строка растёт с примерами
+MOBILE_WIDTH, MOBILE_PLOT_X, MOBILE_PLOT_WIDTH = 460, 20, 360
+MOBILE_TOP, LINE, MOBILE_PAD = 8, 14, 16
 STYLE = """  <style>
     svg {
       --ink: #24292F;
@@ -100,11 +103,112 @@ def _examples(name: str, top_values: dict[str, list[str]]) -> list[str]:
     return [', '.join(head) + ',', ', '.join(tail) + ', …']
 
 
-def write_importance_svg(source: Path, output: Path,
+def _tops(bars: list, mobile: bool) -> tuple[list[float], float]:
+    """Верх каждой строки и низ графика. «Остальные» отделены отступом."""
+    tops, y = [], MOBILE_TOP if mobile else TOP_Y
+    for _, examples, _, kind, _ in bars:
+        y += OTHER_GAP if kind == 'other' else 0
+        tops.append(y)
+        y += (LINE * (len(examples) + 1) + 8 + BAR + MOBILE_PAD if mobile
+              else ROW)
+    return tops, y
+
+
+def _svg(bars: list, scale: int, noise: float | None, boundary: int | None,
+         description: list[str], mobile: bool) -> str:
+    """Файл SVG одной раскладки: на компьютере подписи слева от столбцов,
+    на телефоне — над ними."""
+    # 1. Сетка с подписями процентов. На телефоне её нет: линии шли бы
+    # сквозь подписи над столбцами, а проценты и так у каждого столбца
+    width, plot_x, plot_width = ((MOBILE_WIDTH, MOBILE_PLOT_X,
+                                  MOBILE_PLOT_WIDTH) if mobile
+                                 else (WIDTH, PLOT_X, PLOT_WIDTH))
+    tops, bottom = _tops(bars=bars, mobile=mobile)
+    lines = []
+    for tick in range(0, scale + 1, 10) if not mobile else ():
+        x = plot_x + tick / scale * plot_width
+        lines += [
+            f'  <path class="grid" d="M{x:.1f} {TOP_Y}V{bottom}"/>',
+            (f'  <text x="{x:.1f}" y="{TOP_Y - 14}" text-anchor="middle" '
+             f'class="tick">{tick} %</text>'),
+        ]
+
+    # 2. Строки: подпись, примеры ответов, столбец и значение
+    for top, (label, examples, value, kind, strong) in zip(tops, bars):
+        if mobile:
+            label_x, anchor, label_y = plot_x, 'start', top + LINE
+            caption_ys = [label_y + LINE * (i + 1)
+                          for i in range(len(examples))]
+            y = label_y + LINE * len(examples) + 8 + BAR / 2
+        else:
+            label_x, anchor, y = LABEL_X, 'end', top + ROW / 2
+            label_y = {0: y + 5, 1: y - 3}.get(len(examples), y - 9)
+            caption_ys = [y + (13 if len(examples) == 1 else 5) + 13 * i
+                          for i in range(len(examples))]
+        end = plot_x + value / scale * plot_width
+        css = ' class="strong"' if strong else ''
+        lines += [
+            (f'  <text x="{label_x}" y="{label_y:.0f}" '
+             f'text-anchor="{anchor}"{css}>{escape(label)}</text>'),
+            (f'  <rect class="{kind}" x="{plot_x}" y="{y - BAR / 2:.0f}" '
+             f'width="{end - plot_x:.1f}" height="{BAR}" rx="2"/>'),
+            (f'  <text x="{end + 8:.1f}" y="{y + 5:.0f}" class="value">'
+             f'{_percent(value)}</text>'),
+        ]
+        lines.extend(f'  <text x="{label_x}" y="{caption_y:.0f}" '
+                     f'text-anchor="{anchor}" class="caption">'
+                     f'{escape(example)}</text>'
+                     for caption_y, example in zip(caption_ys, examples))
+
+    # 3. Пунктир шума: между строками boundary - 1 и boundary
+    if boundary is not None:
+        y = tops[boundary] - (OTHER_GAP / 2 if bars[boundary][3] == 'other'
+                              else 0)
+        left = plot_x if mobile else plot_x - 270
+        lines += [
+            (f'  <path class="threshold" d="M{left} {y:.0f}'
+              f'H{plot_x + plot_width}"/>'),
+            (f'  <text x="{plot_x + plot_width}" y="{y - 6:.0f}" '
+              f'text-anchor="end" class="caption">'
+              f'уровень шума {_percent(noise)}</text>'),
+        ]
+
+    # 4. Легенда: на телефоне вторая метка строкой ниже
+    legend_y = bottom + 30
+    second_x, second_y = ((plot_x, legend_y + 24) if mobile
+                          else (plot_x + 270, legend_y))
+    lines += [
+        (f'  <rect class="numeric" x="{plot_x}" y="{legend_y - 11}" '
+         f'width="14" height="14" rx="2"/>'),
+        (f'  <text x="{plot_x + 22}" y="{legend_y}" class="tick">'
+         f'Численные (в том числе да / нет)</text>'),
+        (f'  <rect class="category" x="{second_x}" y="{second_y - 11}" '
+         f'width="14" height="14" rx="2"/>'),
+        (f'  <text x="{second_x + 22}" y="{second_y}" class="tick">'
+         f'Категориальные и наборы</text>'),
+        '</svg>',
+    ]
+    height = second_y + 24
+    header = [
+        (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" '
+         f'height="{height:.0f}"'),
+        (f'     viewBox="0 0 {width} {height:.0f}" role="img" '
+         f'aria-labelledby="title desc"'),
+        ('     font-family="-apple-system, Segoe UI, Helvetica, Arial, '
+         'sans-serif">'),
+        '  <title id="title">Важность признаков CatBoost</title>',
+        f'  <desc id="desc">{escape(" ".join(description))}</desc>',
+        STYLE,
+    ]
+    return '\n'.join(header + lines) + '\n'
+
+
+def write_importance_svg(source: Path, output: Path, mobile_output: Path,
                          noise: float | None = None,
                          top_values: dict[str, list[str]] | None = None
                          ) -> None:
     """Топ-15 признаков CatBoost по важности, хвост — строкой «Остальные».
+    В output — для компьютера, в mobile_output — узкая копия для телефона.
 
     noise — уровень шума (importance_noise.py): пунктир под последним
     признаком важнее него. top_values — частые значения наборов для
@@ -130,79 +234,21 @@ def write_importance_svg(source: Path, output: Path,
     # 2. Шкала с круглым максимумом, чтобы самый длинный столбец влез
     # вместе с подписью
     scale = max(10, math.ceil(max(bar[2] for bar in bars) / 10) * 10)
-    bottom = TOP_Y + ROW * len(bars) + (OTHER_GAP if rest else 0)
-    lines = []
-    for tick in range(0, scale + 1, 10):
-        x = PLOT_X + tick / scale * PLOT_WIDTH
-        lines += [
-            f'  <path class="grid" d="M{x:.1f} {TOP_Y}V{bottom}"/>',
-            f'  <text x="{x:.1f}" y="{TOP_Y - 14}" text-anchor="middle" '
-            f'class="tick">{tick} %</text>',
-        ]
+    description = [('Численные признаки показаны синим, категориальные и '
+                   'наборы значений — оранжевым.')]
+    description += [f'{label}: {_percent(value)}.'
+                    for label, _, value, _, _ in bars]
 
-    # 3. Строки: подпись, примеры ответов, столбец и значение
-    description = ['Численные признаки показаны синим, категориальные и '
-                   'наборы значений — оранжевым.']
-    for index, (label, examples, value, kind, strong) in enumerate(bars):
-        gap = OTHER_GAP if kind == 'other' else 0
-        y = TOP_Y + ROW * index + ROW / 2 + gap
-        end = PLOT_X + value / scale * PLOT_WIDTH
-        label_y = {0: y + 5, 1: y - 3}.get(len(examples), y - 9)
-        css = ' class="strong"' if strong else ''
-        lines += [
-            f'  <text x="{LABEL_X}" y="{label_y:.0f}" text-anchor="end"'
-            f'{css}>{escape(label)}</text>',
-            f'  <rect class="{kind}" x="{PLOT_X}" y="{y - BAR / 2:.0f}" '
-            f'width="{end - PLOT_X:.1f}" height="{BAR}" rx="2"/>',
-            f'  <text x="{end + 8:.1f}" y="{y + 5:.0f}" class="value">'
-            f'{_percent(value)}</text>',
-        ]
-        for i, example in enumerate(examples):
-            caption_y = y + (13 if len(examples) == 1 else 5) + 13 * i
-            lines.append(f'  <text x="{LABEL_X}" y="{caption_y:.0f}" '
-                         f'text-anchor="end" class="caption">'
-                         f'{escape(example)}</text>')
-        description.append(f'{label}: {_percent(value)}.')
-
-    # 4. Пунктир под последним признаком важнее шума; все выше или все
+    # 3. Пунктир под последним признаком важнее шума; все выше или все
     # ниже — без пунктира, граница в хвосте — перед «Остальными»
     above = (sum(value > noise for _, value in rows) if noise is not None
              else 0)
-    if 0 < above < len(rows):
-        row = min(above, shown)
-        y = TOP_Y + ROW * row + (OTHER_GAP / 2 if row == shown else 0)
-        lines += [
-            (f'  <path class="threshold" d="M{PLOT_X - 270} {y:.0f}'
-             f'H{PLOT_X + PLOT_WIDTH}"/>'),
-            (f'  <text x="{PLOT_X + PLOT_WIDTH}" y="{y - 6:.0f}" '
-             f'text-anchor="end" class="caption">'
-             f'уровень шума {_percent(noise)}</text>'),
-        ]
+    boundary = min(above, shown) if 0 < above < len(rows) else None
+    if boundary is not None:
         description.append(f'Уровень шума: {_percent(noise)}.')
 
-    # 5. Легенда и сборка файла
-    legend_y = bottom + 30
-    lines += [
-        f'  <rect class="numeric" x="{PLOT_X}" y="{legend_y - 11}" '
-        f'width="14" height="14" rx="2"/>',
-        f'  <text x="{PLOT_X + 22}" y="{legend_y}" class="tick">'
-        f'Численные (в том числе да / нет)</text>',
-        f'  <rect class="category" x="{PLOT_X + 270}" y="{legend_y - 11}" '
-        f'width="14" height="14" rx="2"/>',
-        f'  <text x="{PLOT_X + 292}" y="{legend_y}" class="tick">'
-        f'Категориальные и наборы</text>',
-        '</svg>',
-    ]
-    height = legend_y + 24
-    header = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" '
-        f'height="{height}"',
-        f'     viewBox="0 0 {WIDTH} {height}" role="img" '
-        f'aria-labelledby="title desc"',
-        '     font-family="-apple-system, Segoe UI, Helvetica, Arial, '
-        'sans-serif">',
-        '  <title id="title">Важность признаков CatBoost</title>',
-        f'  <desc id="desc">{escape(" ".join(description))}</desc>',
-        STYLE,
-    ]
-    output.write_text('\n'.join(header + lines) + '\n', encoding='utf-8')
+    # 4. Компьютер и телефон: одни данные, разная раскладка
+    for path, mobile in ((output, False), (mobile_output, True)):
+        path.write_text(_svg(bars=bars, scale=scale, noise=noise,
+                             boundary=boundary, description=description,
+                             mobile=mobile), encoding='utf-8')

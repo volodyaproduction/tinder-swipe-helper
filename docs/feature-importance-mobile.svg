@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="1050"
+     viewBox="0 0 460 1050" role="img" aria-labelledby="title desc"
+     font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="title">Важность признаков CatBoost</title>
+  <desc id="desc">Численные признаки показаны синим, категориальные и наборы значений — оранжевым. Оценка по фото: 67,59 %. Интересы: 10,52 %. Количество фото: 8,12 %. Длина описания: 6,77 %. Рост: 2,24 %. Возраст: 1,37 %. Расстояние: 1,00 %. Число характеристик анкеты: 0,97 %. Курение: 0,94 %. Число ответов на вопросы: 0,24 %. Языки: 0,17 %. Указана работа: 0,06 %. Фото подтверждено селфи: 0,02 %. Остальные: 0,00 %. Уровень шума: 4,69 %.</desc>
+  <style>
+    svg {
+      --ink: #24292F;
+      --muted: #57606A;
+      --grid: #D8DEE4;
+      --numeric: #287DA3;
+      --category: #AC641D;
+      --other: #798392;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --ink: #E6EDF3;
+        --muted: #B4C0CD;
+        --grid: #343D48;
+        --numeric: #68B6D3;
+        --category: #E6A15F;
+        --other: #9BA6B5;
+      }
+    }
+    text { fill: var(--ink); font-size: 15px; }
+    .strong { font-weight: 700; }
+    .caption { fill: var(--muted); font-size: 12px; }
+    .tick { fill: var(--muted); font-size: 13px; }
+    .value { font-size: 14px; font-variant-numeric: tabular-nums; }
+    .grid { stroke: var(--grid); }
+    .threshold { stroke: var(--muted); stroke-dasharray: 6 4; }
+    .numeric { fill: var(--numeric); }
+    .category { fill: var(--category); }
+    .other { fill: var(--other); }
+  </style>
+  <text x="20" y="22" text-anchor="start" class="strong">Оценка по фото</text>
+  <rect class="numeric" x="20" y="30" width="347.6" height="22" rx="2"/>
+  <text x="375.6" y="46" class="value">67,59 %</text>
+  <text x="20" y="82" text-anchor="start">Интересы</text>
+  <rect class="category" x="20" y="118" width="54.1" height="22" rx="2"/>
+  <text x="82.1" y="134" class="value">10,52 %</text>
+  <text x="20" y="96" text-anchor="start" class="caption">Travel, Reading, Nature,</text>
+  <text x="20" y="110" text-anchor="start" class="caption">Binge-Watching TV shows, Foodie, …</text>
+  <text x="20" y="170" text-anchor="start">Количество фото</text>
+  <rect class="numeric" x="20" y="178" width="41.8" height="22" rx="2"/>
+  <text x="69.8" y="194" class="value">8,12 %</text>
+  <text x="20" y="230" text-anchor="start">Длина описания</text>
+  <rect class="numeric" x="20" y="238" width="34.8" height="22" rx="2"/>
+  <text x="62.8" y="254" class="value">6,77 %</text>
+  <text x="20" y="290" text-anchor="start">Рост</text>
+  <rect class="numeric" x="20" y="298" width="11.5" height="22" rx="2"/>
+  <text x="39.5" y="314" class="value">2,24 %</text>
+  <text x="20" y="350" text-anchor="start">Возраст</text>
+  <rect class="numeric" x="20" y="358" width="7.0" height="22" rx="2"/>
+  <text x="35.0" y="374" class="value">1,37 %</text>
+  <text x="20" y="410" text-anchor="start">Расстояние</text>
+  <rect class="numeric" x="20" y="418" width="5.1" height="22" rx="2"/>
+  <text x="33.1" y="434" class="value">1,00 %</text>
+  <text x="20" y="470" text-anchor="start">Число характеристик анкеты</text>
+  <rect class="numeric" x="20" y="478" width="5.0" height="22" rx="2"/>
+  <text x="33.0" y="494" class="value">0,97 %</text>
+  <text x="20" y="530" text-anchor="start">Курение</text>
+  <rect class="category" x="20" y="552" width="4.8" height="22" rx="2"/>
+  <text x="32.8" y="568" class="value">0,94 %</text>
+  <text x="20" y="544" text-anchor="start" class="caption">не курю / курю / курю в компании / …</text>
+  <text x="20" y="604" text-anchor="start">Число ответов на вопросы</text>
+  <rect class="numeric" x="20" y="612" width="1.2" height="22" rx="2"/>
+  <text x="29.2" y="628" class="value">0,24 %</text>
+  <text x="20" y="664" text-anchor="start">Языки</text>
+  <rect class="category" x="20" y="700" width="0.9" height="22" rx="2"/>
+  <text x="28.9" y="716" class="value">0,17 %</text>
+  <text x="20" y="678" text-anchor="start" class="caption">English, Russian, Armenian,</text>
+  <text x="20" y="692" text-anchor="start" class="caption">Spanish, French, …</text>
+  <text x="20" y="752" text-anchor="start">Указана работа</text>
+  <rect class="numeric" x="20" y="774" width="0.3" height="22" rx="2"/>
+  <text x="28.3" y="790" class="value">0,06 %</text>
+  <text x="20" y="766" text-anchor="start" class="caption">да / нет</text>
+  <text x="20" y="826" text-anchor="start">Фото подтверждено селфи</text>
+  <rect class="numeric" x="20" y="848" width="0.1" height="22" rx="2"/>
+  <text x="28.1" y="864" class="value">0,02 %</text>
+  <text x="20" y="840" text-anchor="start" class="caption">да / нет</text>
+  <text x="20" y="912" text-anchor="start">Остальные</text>
+  <rect class="other" x="20" y="934" width="0.0" height="22" rx="2"/>
+  <text x="28.0" y="950" class="value">0,00 %</text>
+  <text x="20" y="926" text-anchor="start" class="caption">признаков: 12</text>
+  <path class="threshold" d="M20 276H380"/>
+  <text x="380" y="270" text-anchor="end" class="caption">уровень шума 4,69 %</text>
+  <rect class="numeric" x="20" y="991" width="14" height="14" rx="2"/>
+  <text x="42" y="1002" class="tick">Численные (в том числе да / нет)</text>
+  <rect class="category" x="20" y="1015" width="14" height="14" rx="2"/>
+  <text x="42" y="1026" class="tick">Категориальные и наборы</text>
+</svg>

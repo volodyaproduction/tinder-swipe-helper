@@ -9,10 +9,13 @@ from versions import VERSIONS, WORKING
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS_DIR = ROOT / 'models'
+# Картинки README: широкая и узкая для телефона (<picture> в README)
 METRICS_SVG = ROOT / 'docs' / 'metrics.svg'
+METRICS_MOBILE_SVG = ROOT / 'docs' / 'metrics-mobile.svg'
 # Важность признаков рабочей модели → график в главном README
 IMPORTANCE_CSV = MODELS_DIR / WORKING / 'feature_importance.csv'
 IMPORTANCE_SVG = ROOT / 'docs' / 'feature-importance.svg'
+IMPORTANCE_MOBILE_SVG = ROOT / 'docs' / 'feature-importance-mobile.svg'
 METRICS = ['ROC-AUC', 'PR-AUC', 'Precision@R90', 'PPR@R90',
            'Precision@R80', 'PPR@R80']
 HEADER = """# Модели
@@ -133,16 +136,19 @@ def write_summary() -> str:
 
     text = '\n'.join(lines) + '\n'
     (MODELS_DIR / 'README.md').write_text(text)
-    write_metrics_svg(infos=infos, output=METRICS_SVG)
+    write_metrics_svg(infos=infos, output=METRICS_SVG,
+                      mobile_output=METRICS_MOBILE_SVG)
     # У рабочей версии без CatBoost важности нет: старый график не оставляем
     if IMPORTANCE_CSV.exists():
         working = next((i for i in infos if i['version'] == WORKING), {})
         write_importance_svg(
             source=IMPORTANCE_CSV, output=IMPORTANCE_SVG,
+            mobile_output=IMPORTANCE_MOBILE_SVG,
             noise=working.get('noise_level'),
             top_values=working.get('features', {}).get('top_values', {}))
     else:
         IMPORTANCE_SVG.unlink(missing_ok=True)
+        IMPORTANCE_MOBILE_SVG.unlink(missing_ok=True)
     return text
 
 

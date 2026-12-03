@@ -20,8 +20,8 @@
 | `evaluation.py` | кросс-валидация и метрики |
 | `versions.py` | реестр версий: что входит, параметры LogReg и CatBoost, подписи для README. Новая версия — одна строка; `WORKING` — рабочая, её берут сервер и график важности |
 | `train.py`, `compare.py` | обучение и обновление отчётов |
-| `metrics_svg.py` | таблица метрик для главного README, сохраняется как `docs/metrics.svg` |
-| `importance_svg.py` | график важности признаков рабочей версии для главного README, сохраняется как `docs/feature-importance.svg` |
+| `metrics_svg.py` | таблица метрик для главного README, сохраняется как `docs/metrics.svg` и узкой копией для телефона `docs/metrics-mobile.svg` |
+| `importance_svg.py` | график важности признаков рабочей версии для главного README, сохраняется как `docs/feature-importance.svg` и узкой копией для телефона `docs/feature-importance-mobile.svg` |
 | `importance_noise.py` | важность признаков для графика и уровень шума: одна модель с теми же данными и параметрами плюс перемешанная копия каждого признака; шум — важность самой сильной копии. Важности — `feature_importance.csv`, шум — `noise_level` в `metrics.json`. Рабочая модель обучается без копий |
 | `../models/` | по папке на версию: `README.md`, `metrics.json`, `feature_importance.csv`, `history.jsonl`, `model.joblib` (не в git). Сводная таблица — [`models/README.md`](../models/README.md), генерируется, руками не править |
 

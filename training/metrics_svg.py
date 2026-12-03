@@ -5,9 +5,19 @@ from pathlib import Path
 
 from versions import VERSIONS, WORKING
 
-COLUMNS = (
-    ('ROC-AUC', 333), ('PR-AUC', 490), ('Precision@R90', 647), ('PPR@R90', 804),
-)
+# Группы метрик над скобками: жирная часть подписи и обычная
+QUALITY = ('Качество модели', '')
+THRESHOLD = ('Качество модели', ' при пороге R90')
+# Раскладка: ширина, полуширина колонки (концы скобки) и таблицы из групп
+# (подпись, колонки с центрами). На компьютере одна таблица, на телефоне
+# те же строки двумя таблицами по группе
+DESKTOP = (900, 68, (((QUALITY, (('ROC-AUC', 333), ('PR-AUC', 490))),
+                      (THRESHOLD, (('Precision@R90', 647),
+                                   ('PPR@R90', 804)))),))
+MOBILE = (488, 54, (((QUALITY, (('ROC-AUC', 290), ('PR-AUC', 405))),),
+                    ((THRESHOLD, (('Precision@R90', 290),
+                                  ('PPR@R90', 405))),)))
+TABLE_GAP, GROUP_BAND, BRACE = 24, 44, 8
 STYLE = """  <style>
     svg {
       --ink: #24292F;
@@ -48,6 +58,7 @@ STYLE = """  <style>
     .header-bg { fill: var(--header); }
     .main-row { fill: var(--main-row); }
     .border { fill: none; stroke: var(--line); }
+    .brace { fill: none; stroke: var(--muted); stroke-width: 1.5; }
     .test-key { fill: var(--test-fill); stroke: var(--test-border); }
     .train-key { fill: var(--train-fill); stroke: var(--train-border); }
   </style>"""
@@ -62,8 +73,128 @@ def _value(result: dict) -> str:
     return f'{mean} ± {result["std"]:.2f}' if 'std' in result else mean
 
 
-def write_metrics_svg(infos: list[dict], output: Path) -> None:
-    """Выводит метрики и состав датасета с поправкой для базового ориентира."""
+def _groups(groups: tuple, top: int, half: int) -> list[str]:
+    """Подписи групп метрик и фигурные скобки над их колонками."""
+    lines, b, r = [], top + GROUP_BAND - 6, BRACE
+    for (strong, rest), columns in groups:
+        left = columns[0][1] - half
+        right = columns[-1][1] + half
+        mid = (left + right) // 2
+        lines += [
+            (f'  <text x="{mid}" y="{top + 16}" text-anchor="middle" '
+             f'class="heading">{strong}<tspan font-weight="400">{rest}'
+             f'</tspan></text>'),
+            (f'  <path class="brace" d="M{left} {b} q0 -{r} {r} -{r} '
+             f'H{mid - r} q{r} 0 {r} -{r} q0 {r} {r} {r} H{right - r} '
+             f'q{r} 0 {r} {r}"/>'),
+        ]
+    return lines
+
+
+def _table(models: list, baseline: tuple, groups: tuple, top: int,
+           width: int, half: int, index: int) -> tuple[list[str], int]:
+    """Одна таблица: скобки групп, шапка, «Без модели» и строки моделей.
+    Возвращает строки SVG и нижнюю границу таблицы."""
+    # 1. Скобки групп, рамка и шапка
+    label, caption, values = baseline
+    columns = [column for _, group in groups for column in group]
+    lines = _groups(groups=groups, top=top, half=half)
+    top += GROUP_BAND
+    bottom = top + 88 + 64 * len(models)
+    inner = width - 36
+    lines += [
+        '  <defs>',
+        f'    <clipPath id="table{index}"><rect x="18" y="{top}" width="{inner}" height="{bottom - top}" rx="10"/></clipPath>',
+        '  </defs>',
+        f'  <g clip-path="url(#table{index})">',
+        f'    <rect class="header-bg" x="18" y="{top}" width="{inner}" height="40"/>',
+        f'    <text x="38" y="{top + 25}" class="heading">Модель</text>',
+    ]
+    lines.extend(f'    <text x="{x}" y="{top + 25}" text-anchor="middle" class="heading">{name}</text>'
+                 for name, x in columns)
+
+    # 2. Базовый ориентир без модели
+    lines.append(f'    <text x="38" y="{top + (61 if caption else 69)}">{label}</text>')
+    if caption:
+        lines.append(f'    <text x="38" y="{top + 78}" class="caption">{escape(caption)}</text>')
+    lines.extend(
+        f'    <text x="{x}" y="{top + 69}" text-anchor="middle" class="metric">{values[name]}</text>'
+        for name, x in columns
+    )
+
+    # 3. Модели: test и train одной метрики в одной ячейке
+    for row, (key, name, method, cells) in enumerate(models):
+        y = top + 88 + row * 64
+        # Части рабочей модели бледные: они для сравнения, а не для выбора
+        if key == WORKING:
+            lines.append(f'    <rect class="main-row" x="18" y="{y}" width="{inner}" height="64"/>')
+            lines.append('    <g>')
+        else:
+            lines.append('    <g class="aside">')
+        # Ключ версии — к названию, под ним формула: что над чем обучено
+        lines.append(f'    <text x="38" y="{y + 27}" class="strong">'
+                     f'{escape(name)}<tspan class="caption"> · '
+                     f'{escape(key)}</tspan></text>')
+        lines.append(f'    <text x="38" y="{y + 48}" class="caption">{escape(method)}</text>')
+        for metric, x in columns:
+            test, train = cells[metric]
+            lines.extend([
+                f'    <text x="{x}" y="{y + 27}" text-anchor="middle" class="metric test">{test}</text>',
+                f'    <text x="{x}" y="{y + 48}" text-anchor="middle" class="metric train">{train}</text>',
+            ])
+        lines.append('    </g>')
+
+    # 4. Разделители строк и внешняя рамка
+    separators = [top + 40, *(top + 88 + row * 64 for row in range(len(models)))]
+    rules = ' '.join(f'M18 {y}H{width - 18}' for y in separators)
+    lines.extend([
+        f'    <path class="border" d="{rules}"/>',
+        '  </g>',
+        f'  <rect class="border" x="18" y="{top}" width="{inner}" height="{bottom - top}" rx="10"/>',
+    ])
+    return lines, bottom
+
+
+def _svg(layout: tuple, sample: str, models: list, baseline: tuple,
+         description: list[str]) -> str:
+    """Файл SVG: подпись выборки, таблицы раскладки layout и легенда."""
+    # 1. Таблицы друг под другом
+    width, half, tables = layout
+    lines = [f'  <text x="20" y="26" class="caption">{escape(sample)}</text>']
+    bottom = 44 - TABLE_GAP
+    for index, groups in enumerate(tables):
+        table, bottom = _table(models=models, baseline=baseline,
+                               groups=groups, top=bottom + TABLE_GAP,
+                               width=width, half=half, index=index)
+        lines.extend(table)
+
+    # 2. Легенда: на узкой картинке пояснение строкой ниже
+    note_x, note_y = (182, bottom + 36) if width > 600 else (20, bottom + 60)
+    height = note_y + 18
+    lines.extend([
+        f'  <rect class="test-key" x="20" y="{bottom + 25}" width="14" height="14" rx="3"/>',
+        f'  <text x="43" y="{bottom + 36}" class="test legend">test</text>',
+        f'  <rect class="train-key" x="94" y="{bottom + 25}" width="14" height="14" rx="3"/>',
+        f'  <text x="117" y="{bottom + 36}" class="train legend">train</text>',
+        (f'  <text x="{note_x}" y="{note_y}" class="caption">'
+         f'Бледные строки — модель по частям, для сравнения</text>'),
+        '</svg>',
+    ])
+    header = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}"',
+        f'     viewBox="0 0 {width} {height}" role="img" aria-labelledby="title desc"',
+        '     font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">',
+        '  <title id="title">Метрики моделей</title>',
+        f'  <desc id="desc">{" ".join(map(escape, description))}</desc>',
+        STYLE,
+    ]
+    return '\n'.join(header + lines) + '\n'
+
+
+def write_metrics_svg(infos: list[dict], output: Path,
+                      mobile_output: Path) -> None:
+    """Выводит метрики и состав датасета с поправкой для базового ориентира:
+    в output для компьютера, в mobile_output узкую копию для телефона."""
     # 1. Выборка рабочей модели задаёт базовый ориентир.
     by_version = {info['version']: info for info in infos}
     models = [(key, v.title, v.method, by_version[key])
@@ -82,82 +213,35 @@ def write_metrics_svg(infos: list[dict], output: Path) -> None:
         sample = 'Версии обучены на разных выборках. Размеры указаны в строках.'
     prior = dataset.get('weighted_like_rate_pct')
     baseline = f'{prior:.2f}' if prior is not None else '—'
+    metrics = [name for _, columns in DESKTOP[2][0] for name, _ in columns]
+    # Без модели: случайный порядок (ROC-AUC 50), лента целиком (PR-AUC и
+    # Precision — доля лайков), 90 % ленты ради 90 % лайков
+    values = {'ROC-AUC': '50.00', 'PR-AUC': baseline,
+              'Precision@R90': baseline, 'PPR@R90': '90.00'}
+    caption = f'Выборка «{working[1]}»' if mixed else ''
 
-    # 2. У каждой метрики test и train находятся в одной ячейке.
-    bottom = 132 + 64 * len(models)
-    height = bottom + 54
-    lines = [
-        '  <defs>',
-        f'    <clipPath id="table"><rect x="18" y="44" width="864" height="{bottom - 44}" rx="10"/></clipPath>',
-        '  </defs>',
-        f'  <text x="20" y="26" class="caption">{escape(sample)}</text>',
-        '  <g clip-path="url(#table)">',
-        '    <rect class="header-bg" x="18" y="44" width="864" height="40"/>',
-        '    <text x="38" y="69" class="heading">Модель</text>',
-    ]
-    lines.extend(f'    <text x="{x}" y="69" text-anchor="middle" class="heading">{name}</text>'
-                 for name, x in COLUMNS)
-    baseline_label = 'Без модели'
-    lines.append(f'    <text x="38" y="{105 if mixed else 113}">{baseline_label}</text>')
-    if mixed:
-        baseline_caption = f'Выборка «{working[1]}»'
-        lines.append(f'    <text x="38" y="122" class="caption">{escape(baseline_caption)}</text>')
-        baseline_label += f' · {baseline_caption}'
-    lines.extend(
-        f'    <text x="{x}" y="113" text-anchor="middle" class="metric">{value}</text>'
-        for (_, x), value in zip(COLUMNS, ('50.00', baseline, baseline, '90.00'), strict=True)
-    )
+    # 2. Строки моделей: test и train каждой метрики
+    label = 'Без модели'
     description = [
         sample,
-        f'{baseline_label}. ROC-AUC 50.00, PR-AUC {baseline}, Precision@R90 {baseline}, PPR@R90 90.00.',
+        f'{label}{f" · {caption}" if caption else ""}. '
+        + ', '.join(f'{name} {values[name]}' for name in metrics) + '.',
     ]
-    for index, (key, name, method, info) in enumerate(models):
-        y = 132 + index * 64
+    rows = []
+    for key, name, method, info in models:
         if mixed:
             d = info['dataset']
             method = f'Свайпов {_count(d["swipes"])} · лайков {_count(d["likes"])}'
-        # Ключ версии — к названию, под ним формула: что над чем обучено
-        caption = method
-        # Части рабочей модели бледные: они для сравнения, а не для выбора
-        if key == WORKING:
-            lines.append(f'    <rect class="main-row" x="18" y="{y}" width="864" height="64"/>')
-            lines.append('    <g>')
-        else:
-            lines.append('    <g class="aside">')
-        lines.append(f'    <text x="38" y="{y + 27}" class="strong">'
-                     f'{escape(name)}<tspan class="caption"> · '
-                     f'{escape(key)}</tspan></text>')
-        lines.append(f'    <text x="38" y="{y + 48}" class="caption">{escape(caption)}</text>')
+        cells = {metric: (_value(info['cv']['test'][metric]),
+                          _value(info['cv']['train'][metric]))
+                 for metric in metrics}
+        rows.append((key, name, method, cells))
         description.append(f'{name}.')
-        for metric, x in COLUMNS:
-            test = _value(info['cv']['test'][metric])
-            train = _value(info['cv']['train'][metric])
-            lines.extend([
-                f'    <text x="{x}" y="{y + 27}" text-anchor="middle" class="metric test">{test}</text>',
-                f'    <text x="{x}" y="{y + 48}" text-anchor="middle" class="metric train">{train}</text>',
-            ])
-            description.append(f'{metric}. Test {test}, train {train}.')
-        lines.append('    </g>')
-    separators = [84, *(132 + index * 64 for index in range(len(models)))]
-    rules = ' '.join(f'M18 {y}H882' for y in separators)
-    lines.extend([
-        f'    <path class="border" d="{rules}"/>',
-        '  </g>',
-        f'  <rect class="border" x="18" y="44" width="864" height="{bottom - 44}" rx="10"/>',
-        f'  <rect class="test-key" x="20" y="{bottom + 25}" width="14" height="14" rx="3"/>',
-        f'  <text x="43" y="{bottom + 36}" class="test legend">test</text>',
-        f'  <rect class="train-key" x="94" y="{bottom + 25}" width="14" height="14" rx="3"/>',
-        f'  <text x="117" y="{bottom + 36}" class="train legend">train</text>',
-        f'  <text x="182" y="{bottom + 36}" class="caption">'
-        f'Бледные строки — модель по частям, для сравнения</text>',
-        '</svg>',
-    ])
-    header = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="{height}"',
-        f'     viewBox="0 0 900 {height}" role="img" aria-labelledby="title desc"',
-        '     font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">',
-        '  <title id="title">Метрики моделей</title>',
-        f'  <desc id="desc">{" ".join(map(escape, description))}</desc>',
-        STYLE,
-    ]
-    output.write_text('\n'.join(header + lines) + '\n', encoding='utf-8')
+        description.extend(f'{metric}. Test {test}, train {train}.'
+                           for metric, (test, train) in cells.items())
+
+    # 3. Компьютер и телефон: одни строки, разная раскладка колонок
+    for path, layout in ((output, DESKTOP), (mobile_output, MOBILE)):
+        path.write_text(_svg(layout=layout, sample=sample, models=rows,
+                             baseline=(label, caption, values),
+                             description=description), encoding='utf-8')
