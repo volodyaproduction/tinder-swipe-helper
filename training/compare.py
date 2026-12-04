@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from dark_svg import write_dark
+from dark_svg import dark_path, write_dark
 from importance_svg import write_importance_svg
 from metrics_svg import write_metrics_svg
 from versions import VERSIONS, WORKING
@@ -141,9 +141,6 @@ def write_summary() -> str:
     (MODELS_DIR / 'README.md').write_text(text)
     write_metrics_svg(infos=infos, output=METRICS_SVG,
                       mobile_output=METRICS_MOBILE_SVG)
-    # Тёмные копии для iPhone: тему выбирает <picture> в README
-    for path in (METRICS_SVG, METRICS_MOBILE_SVG):
-        write_dark(path=path)
     # У рабочей версии без CatBoost важности нет: старый график не оставляем
     if IMPORTANCE_CSV.exists():
         working = next((i for i in infos if i['version'] == WORKING), {})
@@ -153,8 +150,14 @@ def write_summary() -> str:
             noise=working.get('noise_level'),
             top_values=working.get('features', {}).get('top_values', {}))
     else:
-        IMPORTANCE_SVG.unlink(missing_ok=True)
-        IMPORTANCE_MOBILE_SVG.unlink(missing_ok=True)
+        for path in (IMPORTANCE_SVG, IMPORTANCE_MOBILE_SVG):
+            path.unlink(missing_ok=True)
+            dark_path(path=path).unlink(missing_ok=True)
+    # Тёмные копии для iPhone: тему выбирает <picture> в README
+    for path in (METRICS_SVG, METRICS_MOBILE_SVG, IMPORTANCE_SVG,
+                 IMPORTANCE_MOBILE_SVG):
+        if path.exists():
+            write_dark(path=path)
     return text
 
 

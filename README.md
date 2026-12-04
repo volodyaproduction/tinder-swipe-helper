@@ -16,7 +16,9 @@
 ## 1. Как это выглядит: Сбор Своих Данных для обучения Своей Модели
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/collect-mobile-dark.svg">
   <source media="(max-width: 600px)" srcset="docs/collect-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/collect-dark.svg">
   <img src="docs/collect.svg" alt="Слева в Tinder анкета Лизы, ты нажал ♥. Справа от анкеты вместо кнопок строка «Сбор данных: модель ещё не обучена» и зелёный тост сохранённого лайка. Справа терминал сервера: модель не загружена, свайпы сохраняются.">
 </picture>
 
@@ -25,7 +27,9 @@
 ## 2. Как это выглядит: Боевой режим модели
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/interface-mobile-dark.svg">
   <source media="(max-width: 600px)" srcset="docs/interface-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/interface-dark.svg">
   <img src="docs/interface.svg" alt="Анкета Лизы под размытием: фото размыто, имя и био видны. Справа над клавишами «✓ оценка готова», клавиши «Фильтр» (F) и «Автомат» (A) отпущены, ниже включённое «Размытие». Справа терминал локального сервера со скорами прошлых анкет.">
 </picture>
 
@@ -36,7 +40,9 @@
 ### 2.1. Режим `F` — Фильтр
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/ux-filter-mobile-dark.svg">
   <source media="(max-width: 600px)" srcset="docs/ux-filter-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/ux-filter-dark.svg">
   <img src="docs/ux-filter.svg" alt="Раскадровка в две строки: анкета под размытием (фото размыто, имя и био видны) → press F → результат. Анкета Ани с сигаретой и кофе с низким скором получает дизлайк. С анкеты Лизы с картами и двумя ружьями, у которой высокий скор, размытие снимается, и решаешь ты.">
 </picture>
 
@@ -45,7 +51,9 @@
 ### 2.2. Режим `A` — Автомат
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/ux-auto-mobile-dark.svg">
   <source media="(max-width: 600px)" srcset="docs/ux-auto-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/ux-auto-dark.svg">
   <img src="docs/ux-auto.svg" alt="Та же раскадровка для A: обе анкеты под размытием → press A. Ане с низким скором модель ставит дизлайк, Лизе с высоким скором — лайк, и её фото так и не открывается.">
 </picture>
 
@@ -56,7 +64,10 @@
 - Фичи: 24 признаками анкеты + 1 признак фото-вероятности, который формируется через LogReg над SigLIP-фичами фотографий. 
 - Таргет — Лайк или Дизлайк (Бинарная классификация)
 
-<img src="docs/stacking.svg" width="100%" alt="Схема модели. LogReg оценивает шанс лайка по фото, а CatBoost учитывает эту оценку вместе с данными анкеты.">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/stacking-dark.svg">
+  <img src="docs/stacking.svg" width="100%" alt="Схема модели. LogReg оценивает шанс лайка по фото, а CatBoost учитывает эту оценку вместе с данными анкеты.">
+</picture>
 
 - **Фото.** [SigLIP 2](https://huggingface.co/google/siglip2-base-patch16-224) описывает каждое фото 768 числами. Модель усредняет их по всем фото анкеты и по этому среднему оценивает вероятность лайка. SigLIP формирует эмбединги из разрешения 224 × 224, в которое конвертирует переданное на вход изоражение.
 - **Недефолтные параметры LogReg.** Регуляризация `C` = 0,001 вместо 1 (чем меньше, тем сильнее: 768 чисел фото на ~60 лайков трейна легко запомнить). Веса классов `balanced` вместо равных. Лимит итераций 5000 вместо 100.
@@ -99,7 +110,9 @@ Tinder передает все фото в оригинальном разреш
 **Обновляется после переобучения.**
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/feature-importance-mobile-dark.svg">
   <source media="(max-width: 600px)" srcset="docs/feature-importance-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/feature-importance-dark.svg">
   <img src="docs/feature-importance.svg" alt="Топ-15 признаков CatBoost по важности. Численные показаны синим, категориальные и наборы значений (языки, интересы, ориентация) — оранжевым, под ними примеры ответов. Остальные признаки, в том числе все с важностью меньше 0,01 %, объединены в одну строку. Пунктир — уровень шума.">
 </picture>
 

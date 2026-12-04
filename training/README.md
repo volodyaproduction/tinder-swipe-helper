@@ -23,7 +23,7 @@
 | `metrics_svg.py` | таблица метрик для главного README, сохраняется как `docs/metrics.svg` и узкой копией для телефона `docs/metrics-mobile.svg` |
 | `learning_curve.py` | кривая обучения: рабочая версия на первых N анкетах (по 500, точка первой модели, все данные) → `models/learning_curve.json`, запуск вручную, ~10 минут; `--plot` — только перерисовать |
 | `learning_curve_svg.py` | график кривой обучения для раздела «Метрики», сохраняется как `docs/learning-curve.svg` и узкой копией для телефона `docs/learning-curve-mobile.svg` |
-| `dark_svg.py` | тёмные копии картинок `<имя>-dark.svg`: iPhone не переключает тему внутри SVG, её выбирает `<picture>` в README |
+| `dark_svg.py` | тёмные копии картинок `<имя>-dark.svg`: iPhone не переключает тему внутри SVG, её выбирает `<picture>` в README. Картинки, нарисованные вручную, после правки: `python training/dark_svg.py docs/<имя>.svg` |
 | `importance_svg.py` | график важности признаков рабочей версии для главного README, сохраняется как `docs/feature-importance.svg` и узкой копией для телефона `docs/feature-importance-mobile.svg` |
 | `importance_noise.py` | важность признаков для графика и уровень шума: одна модель с теми же данными и параметрами плюс перемешанная копия каждого признака; шум — важность самой сильной копии. Важности — `feature_importance.csv`, шум — `noise_level` в `metrics.json`. Рабочая модель обучается без копий |
 | `../models/` | по папке на версию: `README.md`, `metrics.json`, `feature_importance.csv`, `history.jsonl`, `model.joblib` (не в git). Сводная таблица — [`models/README.md`](../models/README.md), генерируется, руками не править |

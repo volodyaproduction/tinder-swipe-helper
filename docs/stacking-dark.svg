@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="580" viewBox="0 0 700 580" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <!-- Свой фон: если тема картинки не совпала с темой страницы
+       (iPhone рисует SVG светлым на тёмном GitHub), текст читается -->
+  <style>
+    .page-bg { fill: #FFFFFF; }
+    @media all { .page-bg { fill: #0D1117; } }
+  </style>
+  <rect class="page-bg" width="100%" height="100%" rx="12"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <style>
+    svg {
+      --ink: #24292F;
+      --muted: #57606A;
+      --panel: #FFFFFF;
+      --train: #FBEFB8;
+      --score: #BFEBD6;
+      --model: #E4E0FB;
+      --model-ink: #2A2160;
+      --model-border: #4B3FA8;
+      color: #6E7781;
+    }
+    @media all {
+      svg {
+        --ink: #E6EDF3;
+        --muted: #B4C0CD;
+        --panel: #161B22;
+        --panel-border: #596574;
+        --train: #533910;
+        --train-border: #D8A64C;
+        --score: #124331;
+        --score-border: #59C798;
+        --model: #392A58;
+        --model-ink: #EEE5FF;
+        --model-border: #BB9AF8;
+        color: #87919B;
+      }
+    }
+    .panel { fill: var(--panel); stroke: var(--panel-border, currentColor); }
+    .train { fill: var(--train); stroke: var(--train-border, currentColor); }
+    .score { fill: var(--score); stroke: var(--score-border, currentColor); }
+    .model { fill: var(--model); stroke: var(--model-border); }
+    .m { font-size: 15px; font-weight: 700; fill: var(--model-ink); }
+    .t { font-size: 14px; font-weight: 600; fill: var(--ink); }
+    .s { font-size: 12px; fill: var(--muted); }
+    .c { font-size: 11px; fill: var(--ink); }
+    .f { font-size: 11.5px; fill: var(--muted); font-style: italic; }
+    .line { stroke: currentColor; stroke-width: 2; fill: none; }
+  </style>
+  <rect class="panel" x="40" y="40" width="372" height="56" rx="10" stroke="currentColor" stroke-width="2"/>
+  <rect class="train" x="52" y="55" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="124" y="55" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="196" y="55" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="268" y="55" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="340" y="55" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <text x="226.0" y="118" class="s" text-anchor="middle">все анкеты</text>
+  <path d="M414 68 H444" class="line" marker-end="url(#a)"/>
+  <rect class="model" x="448" y="36" width="200" height="64" rx="12" stroke-width="2.5"/><text x="548.0" y="63" class="m" text-anchor="middle">LogReg для инференса</text><text x="548.0" y="83" class="s" text-anchor="middle">SigLIP-фичи фото → вероятность</text>
+  <rect class="panel" x="40" y="160" width="372" height="284" rx="10" stroke="currentColor" stroke-width="2"/>
+  <rect class="score" x="52" y="174" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="score" x="52" y="224" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/><text x="82.0" y="241.0" class="c" text-anchor="middle">оценка</text>
+  <rect class="train" x="52" y="262" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="52" y="300" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="52" y="338" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="52" y="376" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M82.0 224 V204" stroke="currentColor" stroke-width="1.8" fill="none" marker-end="url(#b)"/>
+  <text x="82.0" y="430" class="c" text-anchor="middle">LogReg 1</text>
+  <rect class="score" x="124" y="174" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="124" y="224" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="score" x="124" y="262" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/><text x="154.0" y="279.0" class="c" text-anchor="middle">оценка</text>
+  <rect class="train" x="124" y="300" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="124" y="338" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="124" y="376" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M154.0 262 V204" stroke="currentColor" stroke-width="1.8" fill="none" marker-end="url(#b)"/>
+  <text x="154.0" y="430" class="c" text-anchor="middle">LogReg 2</text>
+  <rect class="score" x="196" y="174" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="196" y="224" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="196" y="262" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="score" x="196" y="300" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/><text x="226.0" y="317.0" class="c" text-anchor="middle">оценка</text>
+  <rect class="train" x="196" y="338" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="196" y="376" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M226.0 300 V204" stroke="currentColor" stroke-width="1.8" fill="none" marker-end="url(#b)"/>
+  <text x="226.0" y="430" class="c" text-anchor="middle">LogReg 3</text>
+  <rect class="score" x="268" y="174" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="268" y="224" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="268" y="262" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="268" y="300" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="score" x="268" y="338" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/><text x="298.0" y="355.0" class="c" text-anchor="middle">оценка</text>
+  <rect class="train" x="268" y="376" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M298.0 338 V204" stroke="currentColor" stroke-width="1.8" fill="none" marker-end="url(#b)"/>
+  <text x="298.0" y="430" class="c" text-anchor="middle">LogReg 4</text>
+  <rect class="score" x="340" y="174" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="340" y="224" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="340" y="262" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="340" y="300" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="train" x="340" y="338" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/>
+  <rect class="score" x="340" y="376" width="60" height="26" rx="6" stroke="currentColor" stroke-width="1.5"/><text x="370.0" y="393.0" class="c" text-anchor="middle">оценка</text>
+  <path d="M370.0 376 V204" stroke="currentColor" stroke-width="1.8" fill="none" marker-end="url(#b)"/>
+  <text x="370.0" y="430" class="c" text-anchor="middle">LogReg 5</text>
+  <text x="226.0" y="466" class="s" text-anchor="middle">5 вспомогательных LogReg: каждая учится</text>
+  <text x="226.0" y="482" class="s" text-anchor="middle">на жёлтых и оценивает зелёную, не видев её</text>
+  <path d="M414 289 H444" class="line" marker-end="url(#a)"/>
+  <rect class="score" x="448" y="250" width="200" height="78" rx="10" stroke="currentColor" stroke-width="1.5"/><text x="548.0" y="276" class="t" text-anchor="middle">Оценка лайка по фото</text><text x="548.0" y="296" class="s" text-anchor="middle">LogReg училась</text><text x="548.0" y="312" class="s" text-anchor="middle">на других анкетах</text>
+  <rect class="panel" x="448" y="340" width="200" height="78" rx="10" stroke="currentColor" stroke-width="1.5"/><text x="548.0" y="366" class="t" text-anchor="middle">Параметры анкеты</text><text x="548.0" y="386" class="s" text-anchor="middle">25 признаков: возраст,</text><text x="548.0" y="402" class="s" text-anchor="middle">рост, расстояние…</text>
+  <!-- Оба входа CatBoost в пунктирной рамке, под ней скобка -->
+  <rect x="436" y="238" width="224" height="192" rx="14" class="line" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <path d="M548 102 V246" class="line" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="558" y="150" class="f" text-anchor="start">в расширении считает</text>
+  <text x="558" y="165" class="f" text-anchor="start">фото-вероятность</text>
+  <text x="558" y="180" class="f" text-anchor="start">для новой анкеты</text>
+  <path d="M436 438 q0 14 14 14 H534 q14 0 14 14 q0 -14 14 -14 H646 q14 0 14 -14" stroke="currentColor" stroke-width="2" fill="none"/>
+  <path d="M548 466 V486" class="line" marker-end="url(#a)"/>
+  <rect class="model" x="448" y="490" width="200" height="64" rx="12" stroke-width="2.5"/><text x="548.0" y="517" class="m" text-anchor="middle">CatBoost для инференса</text><text x="548.0" y="537" class="s" text-anchor="middle">26 признаков → скор</text>
+  <rect class="score" x="40" y="500" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.5"/>
+  <text x="66" y="514" class="s" text-anchor="start">test</text>
+  <rect class="train" x="115" y="500" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.5"/>
+  <text x="141" y="514" class="s" text-anchor="start">train</text>
+</svg>
