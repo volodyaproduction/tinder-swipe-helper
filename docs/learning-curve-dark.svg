@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="442"
+     viewBox="0 0 900 442" role="img" aria-labelledby="title desc"
+     font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="title">Качество модели от числа анкет</title>
+  <desc id="desc">500 анкет, 25 лайков: Precision@R90 11,2 %, PPR@R90 42,9 %. 1050 анкет, 64 лайков: Precision@R90 19,0 %, PPR@R90 29,5 %. 1326 анкет, 77 лайков: Precision@R90 19,4 %, PPR@R90 18,7 %.</desc>
+  <style>
+    svg {
+      --page: #FFFFFF;
+      --ink: #24292F;
+      --muted: #57606A;
+      --grid: #D8DEE4;
+      --precision: #287DA3;
+      --ppr: #AC641D;
+    }
+    @media all {
+      svg {
+        --page: #0D1117;
+        --ink: #E6EDF3;
+        --muted: #B4C0CD;
+        --grid: #343D48;
+        --precision: #68B6D3;
+        --ppr: #E6A15F;
+      }
+    }
+    .page-bg { fill: var(--page); }
+    text { fill: var(--ink); font-size: 13px; }
+    .caption { fill: var(--muted); font-size: 12px; }
+    .value { font-size: 12px; font-weight: 700;
+             font-variant-numeric: tabular-nums; }
+    .grid { stroke: var(--grid); }
+    .first { stroke: var(--muted); stroke-dasharray: 5 4; }
+    .precision { stroke: var(--precision); fill: var(--precision); }
+    .ppr { stroke: var(--ppr); fill: var(--ppr); }
+    text.precision, text.ppr { stroke: none; }
+    .line { fill: none; stroke-width: 2.5; }
+    .band { stroke: none; opacity: 0.15; }
+  </style>
+  <rect class="page-bg" width="100%" height="100%" rx="12"/>
+  <text x="20" y="26" class="caption">model-1 · test, % · полоса — разброс по повторам CV</text>
+  <path class="grid" d="M56 320.0H836"/>
+  <text x="48" y="324.0" text-anchor="end" class="caption">0</text>
+  <path class="grid" d="M56 278.3H836"/>
+  <text x="48" y="282.3" text-anchor="end" class="caption">10</text>
+  <path class="grid" d="M56 236.7H836"/>
+  <text x="48" y="240.7" text-anchor="end" class="caption">20</text>
+  <path class="grid" d="M56 195.0H836"/>
+  <text x="48" y="199.0" text-anchor="end" class="caption">30</text>
+  <path class="grid" d="M56 153.3H836"/>
+  <text x="48" y="157.3" text-anchor="end" class="caption">40</text>
+  <path class="grid" d="M56 111.7H836"/>
+  <text x="48" y="115.7" text-anchor="end" class="caption">50</text>
+  <path class="grid" d="M56 70.0H836"/>
+  <text x="48" y="74.0" text-anchor="end" class="caption">60</text>
+  <path class="first" d="M587.4 52V320"/>
+  <text x="587.4" y="46" text-anchor="middle" class="caption">первая модель · 21.11</text>
+  <polygon class="precision band" points="92.0,262.2 587.4,230.1 836.0,236.6 836.0,241.8 587.4,251.2 92.0,284.3"/>
+  <polyline class="precision line" points="92.0,273.2 587.4,240.7 836.0,239.2"/>
+  <circle class="precision" cx="92.0" cy="273.2" r="4"/>
+  <text x="92.0" y="293.2" text-anchor="middle" class="precision value">11,2</text>
+  <circle class="precision" cx="587.4" cy="240.7" r="4"/>
+  <text x="587.4" y="260.7" text-anchor="middle" class="precision value">19,0</text>
+  <circle class="precision" cx="836.0" cy="239.2" r="4"/>
+  <text x="836.0" y="229.2" text-anchor="middle" class="precision value">19,4</text>
+  <polygon class="ppr band" points="92.0,99.5 587.4,177.9 836.0,239.4 836.0,244.5 587.4,216.2 92.0,183.2"/>
+  <polyline class="ppr line" points="92.0,141.3 587.4,197.1 836.0,241.9"/>
+  <circle class="ppr" cx="92.0" cy="141.3" r="4"/>
+  <text x="92.0" y="131.3" text-anchor="middle" class="ppr value">42,9</text>
+  <circle class="ppr" cx="587.4" cy="197.1" r="4"/>
+  <text x="587.4" y="187.1" text-anchor="middle" class="ppr value">29,5</text>
+  <circle class="ppr" cx="836.0" cy="241.9" r="4"/>
+  <text x="836.0" y="261.9" text-anchor="middle" class="ppr value">18,7</text>
+  <text x="92.0" y="340" text-anchor="middle">500</text>
+  <text x="92.0" y="356" text-anchor="middle" class="caption">♥ 25 · 5,0 %</text>
+  <text x="587.4" y="340" text-anchor="middle">1 050</text>
+  <text x="587.4" y="356" text-anchor="middle" class="caption">♥ 64 · 6,1 %</text>
+  <text x="836.0" y="340" text-anchor="middle">1 326</text>
+  <text x="836.0" y="356" text-anchor="middle" class="caption">♥ 77 · 5,8 %</text>
+  <text x="446" y="378" text-anchor="middle" class="caption">анкет в обучении (♥ — лайков и их доля)</text>
+  <path class="precision line" d="M20 402h22"/>
+  <text x="50" y="406"><tspan font-weight="700">Precision@R90</tspan><tspan class="caption"> — доля лайков среди показанных, выше — лучше</tspan></text>
+  <path class="ppr line" d="M20 422h22"/>
+  <text x="50" y="426"><tspan font-weight="700">PPR@R90</tspan><tspan class="caption"> — доля ленты, которую смотришь, ниже — лучше</tspan></text>
+</svg>

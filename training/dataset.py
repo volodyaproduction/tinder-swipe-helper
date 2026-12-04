@@ -17,7 +17,17 @@ LABELS = {'like': 1, 'superlike': 1, 'pass': 0}
 DUPLICATE_SIMILARITY = 0.98
 
 
-def load_dataset(until: int | None = None
+def last_decisions(X: pd.DataFrame, meta: pd.DataFrame
+                   ) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Повторный показ анкеты: метка — последнее решение. Иначе анкета,
+    которую сперва пропустили, а потом лайкнули, учит модель и тому и
+    другому, а пропущенные много раз весят больше остальных."""
+    last = ~meta['user_id'].duplicated(keep='last').to_numpy()
+    return (X[last].reset_index(drop=True),
+            meta[last].reset_index(drop=True))
+
+
+def load_dataset(until: int | None = None, last_only: bool = True
                  ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Признаки X и служебная таблица meta (папка, user_id, метка, вес,
     фото).
@@ -25,7 +35,8 @@ def load_dataset(until: int | None = None
     Строки идут по порядку папок, то есть по времени свайпа. Берутся только
     дописанные свайпы с известным действием и анкетой (unknown — случайные).
     until — номер последней папки (включительно), чтобы учиться на
-    фиксированном снимке данных.
+    фиксированном снимке данных. last_only=False — все показы анкеты, без
+    last_decisions (кривой обучения: снимок на любой момент).
     """
     # Номера папок сравниваем как числа: после 99999 будет 100000
     paths = sorted(DATA_DIR.glob('*/swipe.json'),
@@ -72,9 +83,17 @@ def load_dataset(until: int | None = None
               f'{skipped}')
     if by_model:
         print(f'Пропущено свайпов модели, неясных и вслепую: {by_model}')
-    return (pd.DataFrame(features),
-            pd.DataFrame(meta,
-                         columns=['folder', 'user_id', 'y', 'w', 'photos']))
+
+    # 4. Повторные показы анкеты — одной строкой с последним решением
+    X = pd.DataFrame(features)
+    meta = pd.DataFrame(meta,
+                        columns=['folder', 'user_id', 'y', 'w', 'photos'])
+    if not last_only:
+        return X, meta
+    repeats = meta['user_id'].duplicated().sum()
+    if repeats:
+        print(f'Пропущено ранних показов той же анкеты: {repeats}')
+    return last_decisions(X=X, meta=meta)
 
 
 def make_groups(meta: pd.DataFrame,

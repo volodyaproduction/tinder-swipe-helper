@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from dark_svg import write_dark
 from importance_svg import write_importance_svg
 from metrics_svg import write_metrics_svg
 from versions import VERSIONS, WORKING
@@ -35,7 +36,9 @@ R90 (R80) — порог, при котором показываются 90 % (8
 """
 HISTORY_NOTE = """Каждый запуск `training/train.py` добавляет строку: видно, \
 как меняются метрики версии по мере накопления свайпов и смены параметров. \
-Только test; прочерк — метрики тогда ещё не считались."""
+Только test; прочерк — метрики тогда ещё не считались. До 04.12.2026 в \
+колонке «Анкет» — все свайпы с повторными показами, с 04.12.2026 — анкеты: \
+у повторно показанной берётся последнее решение."""
 
 
 def _row(cells: list) -> str:
@@ -66,7 +69,7 @@ def _datasets(infos: list[dict]) -> list[str]:
         groups.setdefault(key, []).append(i['version'])
     lines = []
     for (swipes, likes, folders), versions in groups.items():
-        text = (f'Датасет: свайпов {swipes}, лайков {likes} '
+        text = (f'Датасет: анкет {swipes}, лайков {likes} '
                 f'(like rate {likes / swipes * 100:.2f} %), '
                 f'папки {folders}')
         if len(groups) > 1:
@@ -131,13 +134,16 @@ def write_summary() -> str:
              *_history_cells(s["cv"]["test"])]
             for i in infos for s in _history(i['version'])]
     lines += ['', '## История переобучений', '', HISTORY_NOTE, '']
-    lines += _table(['Версия', 'Дата', 'Свайпов', 'Лайков', 'CatBoost',
+    lines += _table(['Версия', 'Дата', 'Анкет', 'Лайков', 'CatBoost',
                      *METRICS], rows)
 
     text = '\n'.join(lines) + '\n'
     (MODELS_DIR / 'README.md').write_text(text)
     write_metrics_svg(infos=infos, output=METRICS_SVG,
                       mobile_output=METRICS_MOBILE_SVG)
+    # Тёмные копии для iPhone: тему выбирает <picture> в README
+    for path in (METRICS_SVG, METRICS_MOBILE_SVG):
+        write_dark(path=path)
     # У рабочей версии без CatBoost важности нет: старый график не оставляем
     if IMPORTANCE_CSV.exists():
         working = next((i for i in infos if i['version'] == WORKING), {})

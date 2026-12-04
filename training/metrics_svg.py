@@ -6,8 +6,8 @@ from pathlib import Path
 from versions import VERSIONS, WORKING
 
 # Группы метрик над скобками: жирная часть подписи и обычная
-QUALITY = ('Качество модели', '')
-THRESHOLD = ('Качество модели', ' при пороге R90')
+QUALITY = ('Качество модели', ', %')
+THRESHOLD = ('Качество модели', ' при пороге R90, %')
 # Раскладка: ширина, полуширина колонки (концы скобки) и таблицы из групп
 # (подпись, колонки с центрами). На компьютере одна таблица, на телефоне
 # те же строки двумя таблицами по группе
@@ -20,6 +20,7 @@ MOBILE = (488, 54, (((QUALITY, (('ROC-AUC', 290), ('PR-AUC', 405))),),
 TABLE_GAP, GROUP_BAND, BRACE = 24, 44, 8
 STYLE = """  <style>
     svg {
+      --page: #FFFFFF;
       --ink: #24292F;
       --muted: #57606A;
       --line: #D0D7DE;
@@ -34,6 +35,7 @@ STYLE = """  <style>
     }
     @media (prefers-color-scheme: dark) {
       svg {
+        --page: #0D1117;
         --ink: #E6EDF3;
         --muted: #B4C0CD;
         --line: #3D444D;
@@ -47,6 +49,7 @@ STYLE = """  <style>
         --train-border: #D8A64C;
       }
     }
+    .page-bg { fill: var(--page); }
     text { fill: var(--ink); font-size: 15px; }
     .heading, .strong { font-weight: 700; }
     .caption { fill: var(--muted); font-size: 13px; font-weight: 400; }
@@ -177,7 +180,7 @@ def _svg(layout: tuple, sample: str, models: list, baseline: tuple,
         f'  <rect class="train-key" x="94" y="{bottom + 25}" width="14" height="14" rx="3"/>',
         f'  <text x="117" y="{bottom + 36}" class="train legend">train</text>',
         (f'  <text x="{note_x}" y="{note_y}" class="caption">'
-         f'Бледные строки — модель по частям, для сравнения</text>'),
+         f'Бледные строки — модели для сравнения</text>'),
         '</svg>',
     ])
     header = [
@@ -187,6 +190,8 @@ def _svg(layout: tuple, sample: str, models: list, baseline: tuple,
         '  <title id="title">Метрики моделей</title>',
         f'  <desc id="desc">{" ".join(map(escape, description))}</desc>',
         STYLE,
+        # Свой фон: iPhone рисует SVG светлым и на тёмном GitHub
+        '  <rect class="page-bg" width="100%" height="100%" rx="12"/>',
     ]
     return '\n'.join(header + lines) + '\n'
 
@@ -208,9 +213,11 @@ def write_metrics_svg(infos: list[dict], output: Path,
     mixed = len(snapshots) > 1
     swipes, likes = dataset['swipes'], dataset['likes']
     like_pct = f'{100 * likes / swipes:.2f} %'.replace('.', ',')
-    sample = f'Свайпов {_count(swipes)} · лайков {_count(likes)} ({like_pct})'
+    sample = (f'Анкет {_count(swipes)} · лайков {_count(likes)} '
+              f'({like_pct}), суперлайки учтены как лайки')
     if mixed:
-        sample = 'Версии обучены на разных выборках. Размеры указаны в строках.'
+        sample = ('Выборки версий разные, размеры в строках. '
+                  'Суперлайки учтены как лайки')
     prior = dataset.get('weighted_like_rate_pct')
     baseline = f'{prior:.2f}' if prior is not None else '—'
     metrics = [name for _, columns in DESKTOP[2][0] for name, _ in columns]
@@ -231,7 +238,7 @@ def write_metrics_svg(infos: list[dict], output: Path,
     for key, name, method, info in models:
         if mixed:
             d = info['dataset']
-            method = f'Свайпов {_count(d["swipes"])} · лайков {_count(d["likes"])}'
+            method = f'Анкет {_count(d["swipes"])} · лайков {_count(d["likes"])}'
         cells = {metric: (_value(info['cv']['test'][metric]),
                           _value(info['cv']['train'][metric]))
                  for metric in metrics}

@@ -58,7 +58,7 @@ async def lifespan(app: FastAPI):
               f"{app.state.scorer.threshold * 100:.2f} %")
     except Exception as error:  # любой сбой модели не должен мешать журналу
         app.state.scorer = None
-        print(f"Модель не загружена, кнопки модели скрыты: {error!r}")
+        print(f"Модель не загружена. Только сбор данных: {error!r}")
 
     # 3. Один HTTP-клиент на всё время работы сервера
     async with httpx.AsyncClient(timeout=30, follow_redirects=True) as client:
@@ -116,7 +116,7 @@ async def swipe(record: SwipeRecord) -> dict:
         f" фото: {photos_ok}/{len(photos)}"
         f" | {behavior.get('view_ms', 0) / 1000:.1f} с"
         f", долистал до {behavior.get('photos_viewed', '?')}/{len(photos)}"
-        f", профиль: {PROFILE_LABELS[behavior.get('profile_opened')]}"
+        f", просмотр профиля: {PROFILE_LABELS[behavior.get('profile_opened')]}"
         + (f", скор {score * 100:.2f} %" if score is not None else "")
     )
     # 3. Номер анкеты для тоста на вкладке Tinder

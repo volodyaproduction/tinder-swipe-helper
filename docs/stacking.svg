@@ -1,4 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="700" height="580" viewBox="0 0 700 580" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <!-- Свой фон: если тема картинки не совпала с темой страницы
+       (iPhone рисует SVG светлым на тёмном GitHub), текст читается -->
+  <style>
+    .page-bg { fill: #FFFFFF; }
+    @media (prefers-color-scheme: dark) { .page-bg { fill: #0D1117; } }
+  </style>
+  <rect class="page-bg" width="100%" height="100%" rx="12"/>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>

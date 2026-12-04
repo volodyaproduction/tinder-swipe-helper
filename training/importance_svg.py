@@ -51,6 +51,7 @@ MOBILE_WIDTH, MOBILE_PLOT_X, MOBILE_PLOT_WIDTH = 460, 20, 360
 MOBILE_TOP, LINE, MOBILE_PAD = 8, 14, 16
 STYLE = """  <style>
     svg {
+      --page: #FFFFFF;
       --ink: #24292F;
       --muted: #57606A;
       --grid: #D8DEE4;
@@ -60,6 +61,7 @@ STYLE = """  <style>
     }
     @media (prefers-color-scheme: dark) {
       svg {
+        --page: #0D1117;
         --ink: #E6EDF3;
         --muted: #B4C0CD;
         --grid: #343D48;
@@ -68,6 +70,7 @@ STYLE = """  <style>
         --other: #9BA6B5;
       }
     }
+    .page-bg { fill: var(--page); }
     text { fill: var(--ink); font-size: 15px; }
     .strong { font-weight: 700; }
     .caption { fill: var(--muted); font-size: 12px; }
@@ -199,6 +202,8 @@ def _svg(bars: list, scale: int, noise: float | None, boundary: int | None,
         '  <title id="title">Важность признаков CatBoost</title>',
         f'  <desc id="desc">{escape(" ".join(description))}</desc>',
         STYLE,
+        # Свой фон: iPhone рисует SVG светлым и на тёмном GitHub
+        '  <rect class="page-bg" width="100%" height="100%" rx="12"/>',
     ]
     return '\n'.join(header + lines) + '\n'
 

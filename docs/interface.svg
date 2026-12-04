@@ -1,4 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <!-- Свой фон: если тема картинки не совпала с темой страницы
+       (iPhone рисует SVG светлым на тёмном GitHub), текст читается -->
+  <style>
+    .page-bg { fill: #FFFFFF; }
+    @media (prefers-color-scheme: dark) { .page-bg { fill: #0D1117; } }
+  </style>
+  <rect class="page-bg" width="100%" height="100%" rx="12"/>
   <defs>
     <pattern id="grain" width="17" height="19" patternUnits="userSpaceOnUse">
       <path d="M1 2h.5 M6 1h.6 M15 4h.5 M3 7h.4 M8 11h.8 M12 14h.4 M4 16h.6 M15 18h.5" stroke="#242424" stroke-width=".42" stroke-linecap="round" opacity=".36"/>
@@ -146,14 +153,14 @@
     <text x="556" y="100" fill="#E8C770">Модель model-1, порог R90: 11.37 %</text>
     <text x="556" y="116">Сервер работает: http://127.0.0.1:8765</text>
     <text x="556" y="144">02:47:58 EVN 02127  pass [модель]</text>
-    <text x="568" y="160" fill="#A8A59D">фото: 5/5 | 1.2 с, долистал до 1/5</text>
-    <text x="568" y="176" fill="#A8A59D">профиль: нет, скор 2.41 %</text>
+    <text x="568" y="160" fill="#A8A59D">фото: 5/5 | 1.2 с, долистал до 2/5</text>
+    <text x="568" y="176" fill="#A8A59D">просмотр профиля: нет, скор 2.41 %</text>
     <text x="556" y="200">02:48:31 EVN 02128  like</text>
     <text x="568" y="216" fill="#A8A59D">фото: 6/6 | 21.4 с, долистал до 6/6</text>
-    <text x="568" y="232" fill="#A8A59D">профиль: да, скор 34.02 %</text>
+    <text x="568" y="232" fill="#A8A59D">просмотр профиля: да, скор 34.02 %</text>
     <text x="556" y="256">02:49:27 EVN 02129  pass</text>
     <text x="568" y="272" fill="#A8A59D">фото: 4/4 | 0.9 с, долистал до 1/4</text>
-    <text x="568" y="288" fill="#A8A59D">профиль: нет, скор 9.87 %</text>
+    <text x="568" y="288" fill="#A8A59D">просмотр профиля: нет, скор 9.87 %</text>
     <text x="556" y="312"><tspan fill="#7FC27A">▌</tspan></text>
   </g>
   <!-- 3. Подписи под окнами -->

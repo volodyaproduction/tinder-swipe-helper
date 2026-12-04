@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="488" height="794"
+     viewBox="0 0 488 794" role="img" aria-labelledby="title desc"
+     font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="title">Метрики моделей</title>
+  <desc id="desc">Анкет 1 326 · лайков 77 (5,81 %), суперлайки учтены как лайки Без модели. ROC-AUC 50.00, PR-AUC 3.99, Precision@R90 3.99, PPR@R90 90.00. Только анкета. ROC-AUC. Test 83.50 ± 0.52, train 95.42 ± 0.60. PR-AUC. Test 17.55 ± 1.74, train 60.91 ± 3.09. Precision@R90. Test 8.75 ± 0.93, train 24.42 ± 4.14. PPR@R90. Test 41.82 ± 4.36, train 15.13 ± 2.32. Только фото. ROC-AUC. Test 92.11 ± 0.24, train 97.67 ± 0.20. PR-AUC. Test 28.74 ± 1.58, train 55.35 ± 2.91. Precision@R90. Test 17.71 ± 0.37, train 43.59 ± 2.81. PPR@R90. Test 20.50 ± 0.43, train 8.30 ± 0.49. Фото + анкета. ROC-AUC. Test 92.37 ± 0.18, train 97.52 ± 0.38. PR-AUC. Test 32.76 ± 1.10, train 70.41 ± 3.96. Precision@R90. Test 19.39 ± 0.62, train 33.17 ± 5.37. PPR@R90. Test 18.74 ± 0.61, train 11.13 ± 1.77.</desc>
+  <style>
+    svg {
+      --page: #FFFFFF;
+      --ink: #24292F;
+      --muted: #57606A;
+      --line: #D0D7DE;
+      --header: #F6F8FA;
+      --main-row: #F2F7FC;
+      --test: #1B6549;
+      --train: #825216;
+      --test-fill: #BFEBD6;
+      --train-fill: #FBEFB8;
+      --test-border: #3B865F;
+      --train-border: #AD772E;
+    }
+    @media all {
+      svg {
+        --page: #0D1117;
+        --ink: #E6EDF3;
+        --muted: #B4C0CD;
+        --line: #3D444D;
+        --header: #161B22;
+        --main-row: #161F2A;
+        --test: #8DE0B7;
+        --train: #F1C681;
+        --test-fill: #124331;
+        --train-fill: #533910;
+        --test-border: #59C798;
+        --train-border: #D8A64C;
+      }
+    }
+    .page-bg { fill: var(--page); }
+    text { fill: var(--ink); font-size: 15px; }
+    .heading, .strong { font-weight: 700; }
+    .caption { fill: var(--muted); font-size: 13px; font-weight: 400; }
+    .metric { font-variant-numeric: tabular-nums; }
+    .test { fill: var(--test); font-weight: 700; }
+    .train { fill: var(--train); font-size: 14px; }
+    .legend { font-size: 13px; }
+    .aside { opacity: 0.5; }
+    .header-bg { fill: var(--header); }
+    .main-row { fill: var(--main-row); }
+    .border { fill: none; stroke: var(--line); }
+    .brace { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+    .test-key { fill: var(--test-fill); stroke: var(--test-border); }
+    .train-key { fill: var(--train-fill); stroke: var(--train-border); }
+  </style>
+  <rect class="page-bg" width="100%" height="100%" rx="12"/>
+  <text x="20" y="26" class="caption">Анкет 1 326 · лайков 77 (5,81 %), суперлайки учтены как лайки</text>
+  <text x="347" y="60" text-anchor="middle" class="heading">Качество модели<tspan font-weight="400">, %</tspan></text>
+  <path class="brace" d="M236 82 q0 -8 8 -8 H339 q8 0 8 -8 q0 8 8 8 H451 q8 0 8 8"/>
+  <defs>
+    <clipPath id="table0"><rect x="18" y="88" width="452" height="280" rx="10"/></clipPath>
+  </defs>
+  <g clip-path="url(#table0)">
+    <rect class="header-bg" x="18" y="88" width="452" height="40"/>
+    <text x="38" y="113" class="heading">Модель</text>
+    <text x="290" y="113" text-anchor="middle" class="heading">ROC-AUC</text>
+    <text x="405" y="113" text-anchor="middle" class="heading">PR-AUC</text>
+    <text x="38" y="157">Без модели</text>
+    <text x="290" y="157" text-anchor="middle" class="metric">50.00</text>
+    <text x="405" y="157" text-anchor="middle" class="metric">3.99</text>
+    <g class="aside">
+    <text x="38" y="203" class="strong">Только анкета<tspan class="caption"> · profile-only</tspan></text>
+    <text x="38" y="224" class="caption">CatBoost(profile)</text>
+    <text x="290" y="203" text-anchor="middle" class="metric test">83.50 ± 0.52</text>
+    <text x="290" y="224" text-anchor="middle" class="metric train">95.42 ± 0.60</text>
+    <text x="405" y="203" text-anchor="middle" class="metric test">17.55 ± 1.74</text>
+    <text x="405" y="224" text-anchor="middle" class="metric train">60.91 ± 3.09</text>
+    </g>
+    <g class="aside">
+    <text x="38" y="267" class="strong">Только фото<tspan class="caption"> · photo-only</tspan></text>
+    <text x="38" y="288" class="caption">LogReg(фото)</text>
+    <text x="290" y="267" text-anchor="middle" class="metric test">92.11 ± 0.24</text>
+    <text x="290" y="288" text-anchor="middle" class="metric train">97.67 ± 0.20</text>
+    <text x="405" y="267" text-anchor="middle" class="metric test">28.74 ± 1.58</text>
+    <text x="405" y="288" text-anchor="middle" class="metric train">55.35 ± 2.91</text>
+    </g>
+    <rect class="main-row" x="18" y="304" width="452" height="64"/>
+    <g>
+    <text x="38" y="331" class="strong">Фото + анкета<tspan class="caption"> · model-1</tspan></text>
+    <text x="38" y="352" class="caption">CatBoost(profile + LogReg(фото))</text>
+    <text x="290" y="331" text-anchor="middle" class="metric test">92.37 ± 0.18</text>
+    <text x="290" y="352" text-anchor="middle" class="metric train">97.52 ± 0.38</text>
+    <text x="405" y="331" text-anchor="middle" class="metric test">32.76 ± 1.10</text>
+    <text x="405" y="352" text-anchor="middle" class="metric train">70.41 ± 3.96</text>
+    </g>
+    <path class="border" d="M18 128H470 M18 176H470 M18 240H470 M18 304H470"/>
+  </g>
+  <rect class="border" x="18" y="88" width="452" height="280" rx="10"/>
+  <text x="347" y="408" text-anchor="middle" class="heading">Качество модели<tspan font-weight="400"> при пороге R90, %</tspan></text>
+  <path class="brace" d="M236 430 q0 -8 8 -8 H339 q8 0 8 -8 q0 8 8 8 H451 q8 0 8 8"/>
+  <defs>
+    <clipPath id="table1"><rect x="18" y="436" width="452" height="280" rx="10"/></clipPath>
+  </defs>
+  <g clip-path="url(#table1)">
+    <rect class="header-bg" x="18" y="436" width="452" height="40"/>
+    <text x="38" y="461" class="heading">Модель</text>
+    <text x="290" y="461" text-anchor="middle" class="heading">Precision@R90</text>
+    <text x="405" y="461" text-anchor="middle" class="heading">PPR@R90</text>
+    <text x="38" y="505">Без модели</text>
+    <text x="290" y="505" text-anchor="middle" class="metric">3.99</text>
+    <text x="405" y="505" text-anchor="middle" class="metric">90.00</text>
+    <g class="aside">
+    <text x="38" y="551" class="strong">Только анкета<tspan class="caption"> · profile-only</tspan></text>
+    <text x="38" y="572" class="caption">CatBoost(profile)</text>
+    <text x="290" y="551" text-anchor="middle" class="metric test">8.75 ± 0.93</text>
+    <text x="290" y="572" text-anchor="middle" class="metric train">24.42 ± 4.14</text>
+    <text x="405" y="551" text-anchor="middle" class="metric test">41.82 ± 4.36</text>
+    <text x="405" y="572" text-anchor="middle" class="metric train">15.13 ± 2.32</text>
+    </g>
+    <g class="aside">
+    <text x="38" y="615" class="strong">Только фото<tspan class="caption"> · photo-only</tspan></text>
+    <text x="38" y="636" class="caption">LogReg(фото)</text>
+    <text x="290" y="615" text-anchor="middle" class="metric test">17.71 ± 0.37</text>
+    <text x="290" y="636" text-anchor="middle" class="metric train">43.59 ± 2.81</text>
+    <text x="405" y="615" text-anchor="middle" class="metric test">20.50 ± 0.43</text>
+    <text x="405" y="636" text-anchor="middle" class="metric train">8.30 ± 0.49</text>
+    </g>
+    <rect class="main-row" x="18" y="652" width="452" height="64"/>
+    <g>
+    <text x="38" y="679" class="strong">Фото + анкета<tspan class="caption"> · model-1</tspan></text>
+    <text x="38" y="700" class="caption">CatBoost(profile + LogReg(фото))</text>
+    <text x="290" y="679" text-anchor="middle" class="metric test">19.39 ± 0.62</text>
+    <text x="290" y="700" text-anchor="middle" class="metric train">33.17 ± 5.37</text>
+    <text x="405" y="679" text-anchor="middle" class="metric test">18.74 ± 0.61</text>
+    <text x="405" y="700" text-anchor="middle" class="metric train">11.13 ± 1.77</text>
+    </g>
+    <path class="border" d="M18 476H470 M18 524H470 M18 588H470 M18 652H470"/>
+  </g>
+  <rect class="border" x="18" y="436" width="452" height="280" rx="10"/>
+  <rect class="test-key" x="20" y="741" width="14" height="14" rx="3"/>
+  <text x="43" y="752" class="test legend">test</text>
+  <rect class="train-key" x="94" y="741" width="14" height="14" rx="3"/>
+  <text x="117" y="752" class="train legend">train</text>
+  <text x="20" y="776" class="caption">Бледные строки — модели для сравнения</text>
+</svg>

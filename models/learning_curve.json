@@ -1,0 +1,44 @@
+[
+  {
+    "profiles": 500,
+    "likes": 25,
+    "last_folder": "00501",
+    "label": "",
+    "Precision@R90": {
+      "mean": 11.22,
+      "std": 2.66
+    },
+    "PPR@R90": {
+      "mean": 42.88,
+      "std": 10.05
+    }
+  },
+  {
+    "profiles": 1050,
+    "likes": 64,
+    "last_folder": "01241",
+    "label": "первая модель · 21.11",
+    "Precision@R90": {
+      "mean": 19.04,
+      "std": 2.53
+    },
+    "PPR@R90": {
+      "mean": 29.5,
+      "std": 4.6
+    }
+  },
+  {
+    "profiles": 1326,
+    "likes": 77,
+    "last_folder": "02750",
+    "label": "сейчас",
+    "Precision@R90": {
+      "mean": 19.39,
+      "std": 0.62
+    },
+    "PPR@R90": {
+      "mean": 18.74,
+      "std": 0.61
+    }
+  }
+]

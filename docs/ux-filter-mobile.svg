@@ -1,4 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="455" height="622" viewBox="0 0 455 622" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <!-- Свой фон: если тема картинки не совпала с темой страницы
+       (iPhone рисует SVG светлым на тёмном GitHub), текст читается -->
+  <style>
+    .page-bg { fill: #FFFFFF; }
+    @media (prefers-color-scheme: dark) { .page-bg { fill: #0D1117; } }
+  </style>
+  <rect class="page-bg" width="100%" height="100%" rx="12"/>
   <defs>
     <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></linearGradient>
     <filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>

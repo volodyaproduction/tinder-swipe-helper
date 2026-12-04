@@ -1,13 +1,13 @@
 {
   "version": "profile-only",
   "description": "CatBoost на признаках анкеты без фото (из фото только их количество)",
-  "date": "2026-11-30T16:09:45",
+  "date": "2026-12-04T16:24:58",
   "dataset": {
-    "swipes": 1978,
-    "likes": 76,
-    "groups": 1251,
-    "folders": "00001–02195",
-    "weighted_like_rate_pct": 3.52
+    "swipes": 1326,
+    "likes": 77,
+    "groups": 1283,
+    "folders": "00001–02750",
+    "weighted_like_rate_pct": 3.99
   },
   "features": {
     "n_numeric": 10,
@@ -65,69 +65,69 @@
         "Bisexual",
         "Demisexual",
         "Queer",
-        "Pansexual"
+        "Asexual"
       ]
     }
   },
   "cv": {
     "test": {
       "ROC-AUC": {
-        "mean": 79.81,
-        "std": 0.65
+        "mean": 83.5,
+        "std": 0.52
       },
       "PR-AUC": {
-        "mean": 13.08,
-        "std": 0.61
+        "mean": 17.55,
+        "std": 1.74
       },
       "Precision@R90": {
-        "mean": 6.04,
-        "std": 0.34
+        "mean": 8.75,
+        "std": 0.93
       },
       "PPR@R90": {
-        "mean": 53.1,
-        "std": 3.22
+        "mean": 41.82,
+        "std": 4.36
       },
       "Precision@R80": {
-        "mean": 8.37,
-        "std": 0.48
+        "mean": 10.72,
+        "std": 0.89
       },
       "PPR@R80": {
-        "mean": 33.87,
-        "std": 1.85
+        "mean": 30.14,
+        "std": 2.49
       }
     },
     "train": {
       "ROC-AUC": {
-        "mean": 95.04,
-        "std": 0.8
+        "mean": 95.42,
+        "std": 0.6
       },
       "PR-AUC": {
-        "mean": 60.67,
-        "std": 4.27
+        "mean": 60.91,
+        "std": 3.09
       },
       "Precision@R90": {
-        "mean": 21.21,
-        "std": 4.47
+        "mean": 24.42,
+        "std": 4.14
       },
       "PPR@R90": {
-        "mean": 15.62,
-        "std": 3.39
+        "mean": 15.13,
+        "std": 2.32
       },
       "Precision@R80": {
-        "mean": 33.2,
-        "std": 5.62
+        "mean": 34.43,
+        "std": 5.11
       },
       "PPR@R80": {
-        "mean": 8.76,
-        "std": 1.56
+        "mean": 9.53,
+        "std": 1.36
       }
     }
   },
   "thresholds": {
-    "R90": 0.07409568471171633,
-    "R80": 0.12351571516878126
+    "R90": 0.09816670187185934,
+    "R80": 0.142336178135181
   },
-  "noise_level": 9.64,
+  "noise_level": 8.02,
   "params": {
     "cv": "5 фолдов × 5 повторов",
     "catboost": {

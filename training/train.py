@@ -27,14 +27,22 @@ TOP_VALUES = 5  # сколько частых значений набора по
 PHOTO_FEATURE = 'LogReg на среднем эмбеддинге всех фото (SigLIP 2)'
 
 
+def version_inputs(version: Version, X: pd.DataFrame, meta: pd.DataFrame,
+                   embeddings: dict) -> tuple:
+    """Входы версии: признаки анкеты, фото-матрица (None — версия без
+    них), метки и веса."""
+    return (X if version.features else None,
+            photo_matrix(meta, embeddings) if version.photo else None,
+            meta['y'].to_numpy(), meta['w'].to_numpy())
+
+
 def train_version(version: Version, X: pd.DataFrame, meta: pd.DataFrame,
                   embeddings: dict, groups: np.ndarray) -> tuple:
     """CV-метрики, пороги R90 и R80, финальная модель на всех данных и
     важность признаков с уровнем шума (None — версия без CatBoost)."""
     # 1. Входы версии
-    y, w = meta['y'].to_numpy(), meta['w'].to_numpy()
-    X = X if version.features else None
-    E = photo_matrix(meta, embeddings) if version.photo else None
+    X, E, y, w = version_inputs(version=version, X=X, meta=meta,
+                                embeddings=embeddings)
 
     # 2. Метрики и пороги
     cv, thresholds = cross_validate(version=version, X=X, E=E, y=y, w=w,
@@ -138,13 +146,15 @@ def main() -> None:
     if liked < N_SPLITS:
         raise SystemExit(f'Мало данных: лайки нужны хотя бы у {N_SPLITS} '
                          f'разных людей, сейчас у {liked}')
+    # swipes — число анкет (повторные показы схлопнуты в load_dataset);
+    # ключ прежний, чтобы история переобучений читалась одинаково
     dataset = {
         'swipes': len(meta), 'likes': int(meta['y'].sum()),
         'groups': int(groups.max() + 1),
         'folders': f'{meta["folder"].iloc[0]}–{meta["folder"].iloc[-1]}',
         'weighted_like_rate_pct': round(float(np.average(meta['y'], weights=meta['w'])) * 100, 2),
     }
-    print(f'Свайпов: {dataset["swipes"]}, лайков: {dataset["likes"]}, '
+    print(f'Анкет: {dataset["swipes"]}, лайков: {dataset["likes"]}, '
           f'групп: {dataset["groups"]}, папки {dataset["folders"]}')
 
     # 3. Каждая версия на одних и тех же данных и разбиениях
