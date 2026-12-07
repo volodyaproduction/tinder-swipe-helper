@@ -3,8 +3,12 @@
 Запуск: cd server && ../.venv/bin/python main.py
 """
 
+import os
+import shlex
+import sys
 from contextlib import asynccontextmanager
 from datetime import datetime
+from pathlib import Path
 from typing import Literal
 from zoneinfo import ZoneInfo
 
@@ -20,6 +24,27 @@ HOST = "127.0.0.1"
 PORT = 8765
 LOG_TZ = ZoneInfo("Asia/Yerevan")  # время в консоли
 PROFILE_LABELS = {True: "да", False: "нет", None: "?"}
+
+
+def launch_command() -> str:
+    """Команда, которой запустили сервер: расширение покажет её, когда
+    сервер упадёт. Python из .venv, поэтому activate не нужен."""
+    cwd = Path.cwd()
+
+    # 1. Путь короче: внутри папки запуска — относительный, в домашней — с ~
+    def short(path: Path) -> str:
+        for base, prefix in ((cwd, ""), (Path.home(), "~/")):
+            if path.is_relative_to(base) and path != base:
+                return prefix + shlex.quote(str(path.relative_to(base)))
+        return shlex.quote(str(path))
+
+    # 2. cd в папку запуска, затем python и скрипт относительно неё
+    python = Path(os.path.abspath(sys.executable))
+    script = Path(os.path.abspath(sys.argv[0]))
+    return f"cd {short(cwd)} && {short(python)} {short(script)}"
+
+
+LAUNCH_COMMAND = launch_command()
 
 
 class SwipeRecord(BaseModel):
@@ -72,9 +97,13 @@ app = FastAPI(title="Tinder swipe logger", lifespan=lifespan)
 
 @app.get(path="/health")
 async def health() -> dict:
-    # Расширение опрашивает раз в несколько секунд: жив ли сервер и есть ли
-    # модель (без неё кнопки модели скрыты)
-    return {"ok": True, "model": app.state.scorer is not None}
+    # Расширение опрашивает раз в несколько секунд: жив ли сервер, есть ли
+    # модель (без неё кнопки модели скрыты) и команда запуска для полосы
+    return {
+        "ok": True,
+        "model": app.state.scorer is not None,
+        "command": LAUNCH_COMMAND,
+    }
 
 
 @app.post(path="/score")

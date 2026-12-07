@@ -145,7 +145,8 @@ const DISCONNECTED_ID = 'swipe-logger-disconnected';
 const SERVER_DOWN_ID = 'swipe-logger-server-down';
 const SAVED_ID = 'swipe-logger-saved';
 
-const showBanner = (id, text, background) => {
+// Плашка создаётся один раз, содержимое заполняет вызывающий
+const showBanner = (id, background) => {
   let banner = document.getElementById(id);
   if (!banner) {
     banner = document.createElement('div');
@@ -162,10 +163,65 @@ const showBanner = (id, text, background) => {
     });
     document.documentElement.append(banner);
   }
-  banner.textContent = text;
+  return banner;
 };
 
 const hideBanner = (id) => document.getElementById(id)?.remove();
+
+// 5.1. Оранжевая: команда запуска, которую сообщил сервер в прошлый раз
+//      (до первого запуска — из README), и значок копирования
+const DEFAULT_COMMAND = 'source .venv/bin/activate && python server/main.py';
+const COPIED_SHOW_MS = 1500;
+const ICON_ATTRS =
+  'width="18" height="18" viewBox="0 0 24 24" fill="none" '
+  + 'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+  + 'stroke-linejoin="round"';
+const COPY_ICON = `<svg ${ICON_ATTRS}><rect x="9" y="9" width="13" `
+  + 'height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 '
+  + '2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const COPIED_ICON = `<svg ${ICON_ATTRS}><path d="M20 6 9 17l-5-5"/></svg>`;
+
+const copyButton = (command) => {
+  const button = document.createElement('button');
+  button.title = 'Скопировать';
+  button.innerHTML = COPY_ICON;
+  Object.assign(button.style, {
+    marginLeft: '8px',
+    padding: '4px',
+    verticalAlign: 'middle',
+    background: 'none',
+    border: 'none',
+    color: '#fff',
+    cursor: 'pointer',
+  });
+  button.addEventListener('click', async () => {
+    button.blur(); // пробел и Enter снова уходят Tinder, а не кнопке
+    await navigator.clipboard.writeText(command);
+    button.innerHTML = COPIED_ICON;
+    setTimeout(() => {
+      button.innerHTML = COPY_ICON;
+    }, COPIED_SHOW_MS);
+  });
+  return button;
+};
+
+const showServerDown = (queued, command = DEFAULT_COMMAND) => {
+  const banner = showBanner(SERVER_DOWN_ID, '#e67700');
+  // Каждые 3 с перерисовка сбросила бы галочку «скопировано»
+  const state = `${queued}|${command}`;
+  if (banner.dataset.state === state) return;
+  banner.dataset.state = state;
+  const code = document.createElement('code');
+  code.textContent = command;
+  code.style.font = '16px monospace';
+  banner.replaceChildren(
+    `Сервер не запущен (127.0.0.1:8765) — свайпы ждут в очереди: ${queued}.`,
+    document.createElement('br'),
+    'Команда для запуска в терминале: ',
+    code,
+    copyButton(command),
+  );
+};
 
 // 6. Тост справа по центру, под кнопками режимов: сервер сохранил
 //    свайп — «время · анкета · действие», плавно появляется и гаснет.
@@ -222,30 +278,21 @@ function showDisconnected() {
   clearInterval(statusTimer);
   hideBanner(SERVER_DOWN_ID);
   hideBanner(SAVED_ID);
-  showBanner(
-    DISCONNECTED_ID,
-    'Swipe Logger отключён — свайпы НЕ сохраняются. Обнови вкладку (Cmd+R)',
-    '#d00',
-  );
+  showBanner(DISCONNECTED_ID, '#d00').textContent =
+    'Swipe Logger отключён — свайпы НЕ сохраняются. Обнови вкладку (Cmd+R)';
 }
 
 // 7. Раз в несколько секунд: жива ли связь с расширением и сервер
 const checkStatus = async () => {
   if (!chrome.runtime?.id) return showDisconnected();
   try {
-    const { serverUp, queued, hasModel } = await chrome.runtime.sendMessage({
-      type: 'ping',
-    });
+    const { serverUp, queued, hasModel, command } =
+      await chrome.runtime.sendMessage({ type: 'ping' });
     // Сервер молчит — кнопки модели остаются как были (autoswipe.js)
     if (hasModel !== null) setModelReady(hasModel);
     if (serverUp) return hideBanner(SERVER_DOWN_ID);
     hideBanner(SAVED_ID);
-    showBanner(
-      SERVER_DOWN_ID,
-      `Сервер не запущен (127.0.0.1:8765) — свайпы ждут в очереди: ${queued}.`
-        + ' Запусти main.py',
-      '#e67700',
-    );
+    showServerDown(queued, command);
   } catch {
     if (!chrome.runtime?.id) showDisconnected();
   }

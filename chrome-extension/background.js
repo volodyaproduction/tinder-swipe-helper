@@ -14,6 +14,7 @@ const HEALTH_TIMEOUT_MS = 1500;
 const QUEUE_KEY = 'queue';
 const FAILED_KEY = 'failed'; // записи, которые сервер отверг (4xx)
 const LAST_SAVED_KEY = 'last_saved'; // последний свайп для тоста на вкладке
+const COMMAND_KEY = 'launch_command'; // как запускали сервер, для полосы
 const RETRY_ALARM = 'flush-queue';
 const RETRY_PERIOD_MINUTES = 0.5; // минимум, который разрешает Chrome
 
@@ -84,7 +85,9 @@ const flush = async () => {
 
 // 5. Состояние сервера: значок расширения (OK / число свайпов в очереди)
 //    и ответ вкладке для оранжевой полосы и кнопок модели. Ожил сервер —
-//    сразу досылаем очередь. hasModel = null: сервер молчит, неизвестно
+//    сразу досылаем очередь. hasModel = null: сервер молчит, неизвестно.
+//    Команду запуска от живого сервера запоминаем: полоса покажет её,
+//    когда сервер упадёт
 const checkServer = async () => {
   let serverUp;
   let hasModel = null;
@@ -93,7 +96,11 @@ const checkServer = async () => {
     const response = await fetch(HEALTH_URL, { signal });
     serverUp = response.ok;
     if (serverUp) {
-      hasModel = (await response.json().catch(() => ({}))).model === true;
+      const health = await response.json().catch(() => ({}));
+      hasModel = health.model === true;
+      if (health.command) {
+        await chrome.storage.local.set({ [COMMAND_KEY]: health.command });
+      }
     }
   } catch {
     serverUp = false;
@@ -113,7 +120,8 @@ const checkServer = async () => {
       ? 'Сервер работает, свайпы сохраняются'
       : `Сервер не запущен, в очереди: ${queued}`,
   });
-  return { serverUp, queued, hasModel };
+  const command = (await chrome.storage.local.get(COMMAND_KEY))[COMMAND_KEY];
+  return { serverUp, queued, hasModel, command };
 };
 
 // 6. Скор анкеты для режимов фильтра и автомата; null — сервер или

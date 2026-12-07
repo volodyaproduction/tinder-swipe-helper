@@ -134,7 +134,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r server/requirements.txt
 ```
 
-2. **Сервер** — в отдельном терминале из корня проекта, держи запущенным:
+2. **Сервер** — в отдельном терминале из корня проекта, держи запущенным. Дальше команду искать не нужно: когда сервер не запущен, она висит на оранжевой полосе в Tinder со значком копирования.
 
 ```bash
 source .venv/bin/activate && python server/main.py

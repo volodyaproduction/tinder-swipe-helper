@@ -64,7 +64,9 @@ let swipeWaiters = [];
 let note = null; // { userId, text } — итог нажатия, пока анкета на экране
 let curtain = false; // размытие действует (включено и модель есть)
 let curtainWanted = false; // размытие включил ты, из chrome.storage.local
-let modelReady = false; // сервер загрузил модель (content.js, /health)
+// Сервер загрузил модель (content.js, /health); null — сервер ещё не
+// ответил, неизвестно: строка состояния пустая, кнопки скрыты
+let modelReady = null;
 const opened = new Set(); // user_id анкет, с которых снято размытие
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -260,6 +262,7 @@ const showNote = (userId, text) => {
 };
 
 function status() {
+  if (modelReady === null) return '';
   if (!modelReady) return COLLECTING;
   const userId = currentCard();
   if (note?.userId === userId) return note.text;
@@ -577,7 +580,7 @@ function toggleCurtain() {
 chrome.storage.local.get(CURTAIN_STORAGE_KEY)
   .then((stored) => {
     curtainWanted = stored[CURTAIN_STORAGE_KEY] === true;
-    setCurtain(curtainWanted && modelReady);
+    setCurtain(curtainWanted && modelReady === true);
   })
   .catch((error) => console.warn('[swipe-logger] размытие', error));
 
