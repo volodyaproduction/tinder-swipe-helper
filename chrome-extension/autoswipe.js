@@ -32,6 +32,9 @@ const SWIPE_KEYS = {
   pass: { key: 'ArrowLeft', keyCode: 37 },
 };
 const PANEL_ID = 'swipe-logger-modes';
+// Страницы, где листают анкеты: лента и Explore (в том числе категория).
+// В сообщениях, матчах и профиле панель и клавиши не нужны
+const SWIPE_PAGE_RE = /^\/app\/(recs|explore)(\/|$)/;
 const SCORE_STATUS_MS = 500; // готова ли оценка анкеты на экране
 const SCORING = 'считаю оценку'; // статус с колёсиком
 const READY = 'оценка готова';
@@ -70,6 +73,7 @@ let modelReady = null;
 const opened = new Set(); // user_id анкет, с которых снято размытие
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const onSwipePage = () => SWIPE_PAGE_RE.test(location.pathname);
 
 // 3. Скор: запрос на сервер через background, заранее для каждой анкеты
 const requestScore = (userId, rec) => {
@@ -209,7 +213,7 @@ const pressSwipe = (action) => {
 // 7. Нажатие кнопки: анкета → скор → свайп модели или «решай сам»
 const act = async (mode) => {
   // 7.1. Анкета на экране и её скор (колёсико, пока считается)
-  if (busy) return;
+  if (busy || !onSwipePage()) return;
   const userId = currentCard();
   if (!userId) return showNote(null, 'не вижу анкету');
   busy = true;
@@ -223,7 +227,8 @@ const act = async (mode) => {
       if (currentCard() === userId) reveal(userId);
       return showNote(userId, 'нет оценки — решай сам');
     }
-    if (currentCard() !== userId) return; // пока считали, свайпнул сам
+    // Пока считали, свайпнул сам или ушёл со страницы свайпа
+    if (currentCard() !== userId || !onSwipePage()) return;
 
     // 7.2. Фильтр отдаёт тебе сильную и по жребию слабую (снимает с неё
     //      размытие). Жребий один раз на анкету: повторное нажатие F
@@ -304,7 +309,7 @@ const createPanel = () => {
     top: '50%', // справа по центру, над тостом
     transform: 'translateY(calc(-100% - 6px))',
     zIndex: '2147483646',
-    display: 'flex',
+    display: onSwipePage() ? 'flex' : 'none',
     flexDirection: 'column', // всё друг под другом
     gap: '8px',
     width: PANEL_WIDTH,
@@ -434,7 +439,12 @@ function showPreviousScore({ score, threshold }) {
   }, PREVIOUS_SCORE_MS);
 }
 
+// Tinder меняет страницы без перезагрузки, поэтому адрес проверяем
+// вместе с состоянием
 setInterval(() => {
+  const panel = document.getElementById(PANEL_ID);
+  if (panel) panel.style.display = onSwipePage() ? 'flex' : 'none';
+  syncCurtainAttr();
   if (!busy) render(status());
 }, SCORE_STATUS_MS);
 
@@ -453,7 +463,8 @@ document.addEventListener('keydown', (event) => {
   if (!event.isTrusted || event.repeat || event.ctrlKey || event.metaKey
     || event.altKey || target.isContentEditable
     || ['INPUT', 'TEXTAREA'].includes(target.tagName)) return;
-  if (!modelReady) return; // кнопки скрыты — клавиши тоже не действуют
+  // Кнопки скрыты (нет модели или не страница свайпа) — клавиши тоже
+  if (!modelReady || !onSwipePage()) return;
   const mode = MODE_KEYS[event.code];
   if (mode) {
     modeButtons.get(event.code)?.setAttribute('data-pressed', '');
@@ -523,7 +534,8 @@ const stop = (event) => {
 
 window.addEventListener('keydown', (event) => {
   const target = event.target;
-  if (!curtain || !event.isTrusted || !CURTAIN_BLOCKED_KEYS.has(event.key)
+  if (!curtain || !onSwipePage() || !event.isTrusted
+    || !CURTAIN_BLOCKED_KEYS.has(event.key)
     || event.ctrlKey || event.metaKey || event.altKey
     || target.isContentEditable
     || ['INPUT', 'TEXTAREA'].includes(target.tagName)) return;
@@ -553,9 +565,16 @@ function updateCurtainButton() {
     : 'rgba(60, 60, 60, 0.9)';
 }
 
+// Флаг размытия на <html> только на страницах свайпа: в сообщениях и
+// матчах фото не размыты, а панели с кнопкой S там нет
+function syncCurtainAttr() {
+  document.documentElement.toggleAttribute(
+    CURTAIN_ATTR, curtain && onSwipePage());
+}
+
 const setCurtain = (on) => {
   curtain = on;
-  document.documentElement.toggleAttribute(CURTAIN_ATTR, on);
+  syncCurtainAttr();
   if (on) {
     markPhotos();
     photoObserver.observe(document.documentElement, {
